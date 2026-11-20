@@ -103,7 +103,14 @@ module Trail
     ALL = [MOON, HILLS, PRAIRIE].freeze
     PROPS = { "riders" => RIDER, "fort" => FORT, "town" => TOWN }.freeze
 
-    CSS = ":root { #{ALL.map { |sprite| %(--scenery-#{sprite.name}: url("#{sprite.to_data_uri}");) }.join(' ')} }".freeze
+    STARFIELDS = {
+      "stars-far" => Starfield.new(width: 1280, height: 800, count: 200, seed: 1843, bright_share: 0.03),
+      "stars-near" => Starfield.new(width: 1531, height: 947, count: 30, seed: 1869, bright_share: 0.6)
+    }.freeze
+
+    IMAGES = ALL.to_h { |sprite| [sprite.name, sprite] }.merge(STARFIELDS).freeze
+
+    CSS = ":root { #{IMAGES.map { |name, image| %(--scenery-#{name}: url("#{image.to_data_uri}");) }.join(' ')} }".freeze
 
     FRONTIER_HTML = <<~HTML.chomp.freeze
       <div class="frontier" aria-hidden="true">

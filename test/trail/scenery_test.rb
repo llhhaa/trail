@@ -47,6 +47,6 @@ class TrailSceneryTest < TrailTest
   def test_renderer_defines_a_custom_property_per_tile
     html = Trail::Renderer.new.call(Trail::Board.new)
 
-    %w[moon hills prairie].each { |name| assert_includes html, "--scenery-#{name}: url(\"data:image/svg+xml;base64," }
+    %w[moon hills prairie stars-far stars-near].each { |name| assert_includes html, "--scenery-#{name}: url(\"data:image/svg+xml;base64," }
   end
 end

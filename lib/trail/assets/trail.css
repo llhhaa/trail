@@ -14,7 +14,6 @@
   --river: #5a9bd0;
   --dirt: #9a7448;
   --dirt-dark: #5b4630;
-  --star: rgba(239, 230, 200, 0.28);
   --pixel: 4px;
   --trail-dash: repeating-linear-gradient(90deg, var(--dirt) 0 8px, transparent 8px 12px);
   --card-width: 12rem;
@@ -42,9 +41,9 @@ body::before {
   background:
     var(--scenery-moon) right 3rem top 2rem no-repeat,
     radial-gradient(circle 160px at calc(100% - 3rem - 32px) calc(2rem + 32px), rgba(239, 230, 200, 0.12), transparent),
-    radial-gradient(var(--star) 1px, transparent 1.5px) 0 0 / 97px 89px,
-    radial-gradient(var(--star) 1px, transparent 1.5px) 43px 61px / 151px 137px,
-    radial-gradient(rgba(239, 230, 200, 0.6) 1.5px, transparent 2px) 120px 30px / 263px 229px,
+    var(--scenery-stars-near) 0 0,
+    var(--scenery-stars-far) 173px 89px,
+    linear-gradient(118deg, transparent 25%, rgba(170, 180, 235, 0.04) 40%, rgba(200, 205, 245, 0.07) 50%, rgba(170, 180, 235, 0.04) 60%, transparent 75%),
     linear-gradient(var(--sky-top), var(--sky) 55%, var(--horizon));
 }
 
