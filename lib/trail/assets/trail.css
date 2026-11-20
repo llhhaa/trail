@@ -1,5 +1,8 @@
 :root {
+  --sky-top: #0f1330;
   --sky: #1c2347;
+  --horizon: #33356c;
+  --scenery-height: 60px;
   --panel: #232b55;
   --panel-deep: #1a2147;
   --edge: #3a4478;
@@ -24,15 +27,36 @@
 
 body {
   margin: 0;
-  padding: 2.5rem 2rem 4rem;
+  padding: 2.5rem 2rem calc(var(--scenery-height) + 3rem);
   background-color: var(--sky);
-  background-image:
-    radial-gradient(var(--star) 1px, transparent 1.5px),
-    radial-gradient(var(--star) 1px, transparent 1.5px);
-  background-size: 97px 89px, 151px 137px;
-  background-position: 0 0, 43px 61px;
   color: var(--moon);
   font: 1.375rem/1.2 var(--body);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--scenery-moon) right 3rem top 2rem no-repeat,
+    radial-gradient(circle 160px at calc(100% - 3rem - 32px) calc(2rem + 32px), rgba(239, 230, 200, 0.12), transparent),
+    radial-gradient(var(--star) 1px, transparent 1.5px) 0 0 / 97px 89px,
+    radial-gradient(var(--star) 1px, transparent 1.5px) 43px 61px / 151px 137px,
+    radial-gradient(rgba(239, 230, 200, 0.6) 1.5px, transparent 2px) 120px 30px / 263px 229px,
+    linear-gradient(var(--sky-top), var(--sky) 55%, var(--horizon));
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--scenery-height);
+  z-index: 1;
+  pointer-events: none;
+  background:
+    var(--scenery-prairie) left bottom repeat-x,
+    var(--scenery-hills) left bottom repeat-x;
 }
 
 h1, h2, h3, .phase-key, summary {
@@ -159,7 +183,7 @@ details[open] summary { margin-bottom: 1.25rem; }
 }
 
 @media (max-width: 40rem) {
-  body { padding: 1.5rem 1rem 3rem; }
+  body { padding: 1.5rem 1rem calc(var(--scenery-height) + 2rem); }
   .track { padding: 1rem; }
   :root { --card-width: 8.5rem; }
   .phases > li:not(:last-child)::after { flex-basis: 1.25rem; }

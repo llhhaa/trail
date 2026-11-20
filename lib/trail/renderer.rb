@@ -19,7 +19,8 @@ module Trail
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
           <link rel="stylesheet" href="#{FONTS}">
-          <style>#{STYLES}</style>
+          <style>#{Scenery::CSS}
+        #{STYLES}</style>
         </head>
         <body>
           <h1>Trail</h1>

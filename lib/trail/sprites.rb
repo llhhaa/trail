@@ -18,7 +18,14 @@ module Trail
       "u" => "#3f7fb5",
       "U" => "#9cc8e6",
       "d" => "#9a7448",
-      "D" => "#5b4630"
+      "D" => "#5b4630",
+      "M" => "#efe6c8",
+      "c" => "#cfc39f",
+      "v" => "#1f2550",
+      "V" => "#3a4380",
+      "q" => "#152620",
+      "Q" => "#2a4733",
+      "y" => "#4c7a4f"
     }.freeze
 
     class Sprite
@@ -42,6 +49,11 @@ module Trail
         <<~SVG.chomp
           <svg class="sprite sprite--#{name}" viewBox="0 0 #{width} #{height}" width="#{width * scale}" height="#{height * scale}" shape-rendering="crispEdges" role="img" aria-label="#{label}">#{rects}</svg>
         SVG
+      end
+
+      def to_data_uri(scale: 4)
+        svg = %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 #{width} #{height}" width="#{width * scale}" height="#{height * scale}" shape-rendering="crispEdges">#{rects}</svg>)
+        "data:image/svg+xml;base64,#{[svg].pack('m0')}"
       end
 
       private
