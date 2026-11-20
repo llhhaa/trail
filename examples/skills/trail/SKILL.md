@@ -35,7 +35,7 @@ Rules:
 - `track set --repo/--plan` append; they don't replace. Plan paths must exist.
 - `advance` marks every active phase done and makes the first `todo` phase active.
 - `pr add` takes the full GitHub PR URL (from `gh pr create` or `gh pr view --json url`). A PR can sit on several phases; re-adding one is a no-op.
-- A note is one line, at most 160 characters, and replaces the previous note. Write what's next, not what's done.
+- A note is one line, at most 160 characters, and replaces the previous note. Say what's next and what it's waiting on; the phases already show what's done.
 - Stdout is one result line, or the `show` output. Relay it in a few words.
 
 | Moment | Command |

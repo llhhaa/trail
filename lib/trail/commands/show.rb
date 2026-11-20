@@ -29,7 +29,7 @@ module Trail
 
       def block(track)
         lines = ["#{track.id}: #{track.name} [#{track.status}] updated #{date(track.updated_at)}"]
-        lines << "  next: #{track.note} (#{date(track.note_at)})" if track.note
+        lines << "  note: #{track.note} (#{date(track.note_at)})" if track.note
         lines += track.phases.map { |phase| "  #{phase_line(phase)}" }
         lines << "  repos: #{track.repos.join(', ')}" if track.repos.any?
         lines += track.plans.map { |plan| "  plan: #{plan}" }

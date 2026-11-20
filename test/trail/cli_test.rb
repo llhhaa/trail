@@ -28,7 +28,7 @@ class TrailCLITest < TrailTest
 
     assert_equal <<~OUT, trail!("show")
       a: A [active] updated 2026-11-20
-        next: PR in review (2026-11-20)
+        note: PR in review (2026-11-20)
         [done] 1 One (widgets#12345)
         [todo] 2 Two
         repos: widgets

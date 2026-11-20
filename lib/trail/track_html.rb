@@ -28,7 +28,7 @@ module Trail
     def note_html
       return "" unless track.note
 
-      %(  <p class="note"><span class="note-label">Next:</span> #{h(track.note)} <span class="note-at">(#{relative_time(track.note_at)})</span></p>)
+      %(  <p class="note">#{h(track.note)} <span class="note-at">(#{relative_time(track.note_at)})</span></p>)
     end
 
     def phase_html(phase)

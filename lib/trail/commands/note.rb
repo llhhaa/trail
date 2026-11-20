@@ -22,7 +22,7 @@ module Trail
         time = @now.call
         track.write_note(@text, time)
         track.touch(time)
-        "#{track.id} next: #{track.note}"
+        "#{track.id} note: #{track.note}"
       end
     end
   end

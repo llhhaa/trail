@@ -66,7 +66,7 @@ class TrailNoteTest < TrailTest
   def test_overwrites_note_and_stamps_it
     trail!("note", "x", "first")
 
-    assert_equal "x next: PR 2 in review\n", trail!("note", "x", "PR 2 in review")
+    assert_equal "x note: PR 2 in review\n", trail!("note", "x", "PR 2 in review")
     track = store.read.track!("x")
     assert_equal "PR 2 in review", track.note
     assert_equal NOW.iso8601, track.note_at

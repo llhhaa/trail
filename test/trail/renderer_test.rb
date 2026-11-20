@@ -111,7 +111,7 @@ class TrailRendererTest < TrailTest
     track.touch(NOW)
     out = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))
 
-    assert_includes out, %(<span class="note-label">Next:</span> PR 2 in review)
+    assert_includes out, %(<p class="note">PR 2 in review <span class="note-at">)
     assert_equal 2, out.scan(%(<time datetime="#{NOW.iso8601}" data-relative>2026-11-20</time>)).size
     assert_includes out, "Intl.RelativeTimeFormat"
   end
