@@ -12,6 +12,8 @@
   --dirt-dark: #5b4630;
   --star: rgba(239, 230, 200, 0.28);
   --pixel: 4px;
+  --trail-dash: repeating-linear-gradient(90deg, var(--dirt) 0 8px, transparent 8px 12px);
+  --card-width: 12rem;
   --sprite-height: 64px;
   --heading: "Press Start 2P", ui-monospace, monospace;
   --body: "VT323", ui-monospace, monospace;
@@ -72,7 +74,8 @@ details[open] summary { margin-bottom: 1.25rem; }
 
 .track-head .updated { margin: 0 0 0 auto; }
 
-.updated, .note-at { color: var(--dust); }
+.updated, .note-at, .progress { color: var(--dust); }
+.progress { margin: 0; }
 
 .note {
   margin: 0.5rem 0 0;
@@ -91,19 +94,20 @@ details[open] summary { margin-bottom: 1.25rem; }
   list-style: none;
 }
 
-.phase { display: flex; align-items: flex-start; }
+.phases > li { display: flex; align-items: flex-start; }
 
-.phase + .phase::before {
+.phases > li:not(:last-child)::after {
   content: "";
   flex: 0 0 2.5rem;
   height: var(--pixel);
   margin-top: calc(0.75rem + var(--sprite-height));
-  background: repeating-linear-gradient(90deg, var(--dirt) 0 8px, transparent 8px 12px);
+  background: var(--trail-dash);
 }
 
+.phases > li.row-end::after { visibility: hidden; }
+
 .landmark {
-  min-width: 9.5rem;
-  max-width: 13rem;
+  width: var(--card-width);
   padding: 0.75rem 0.75rem 0.875rem;
   background: var(--panel-deep);
   text-align: center;
@@ -124,6 +128,15 @@ details[open] summary { margin-bottom: 1.25rem; }
 }
 
 .sprite { display: block; }
+
+.campsite { padding-top: 0.75rem; text-align: center; }
+.campsite .sprite-slot {
+  margin: 0;
+  border-bottom: 0;
+  background: var(--trail-dash) left bottom / 100% var(--pixel) no-repeat;
+}
+.campsite .phase-key { color: var(--lantern); }
+.sprite--wagon-waiting { opacity: 0.75; }
 
 .phase-key { margin: 0.75rem 0 0.25rem; font-size: 0.625rem; color: var(--dust); }
 .phase-title { margin: 0; overflow-wrap: break-word; }
@@ -148,6 +161,6 @@ details[open] summary { margin-bottom: 1.25rem; }
 @media (max-width: 40rem) {
   body { padding: 1.5rem 1rem 3rem; }
   .track { padding: 1rem; }
-  .phase + .phase::before { flex-basis: 1.25rem; }
-  .landmark { min-width: 8.5rem; max-width: 10rem; }
+  :root { --card-width: 8.5rem; }
+  .phases > li:not(:last-child)::after { flex-basis: 1.25rem; }
 }

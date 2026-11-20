@@ -46,6 +46,53 @@ class TrailRendererTest < TrailTest
     assert_equal 2, out.scan(%(<svg class="sprite sprite--wagon")).size
   end
 
+  def items_for(*statuses)
+    track = Trail::Track.new(id: "x", name: "X")
+    statuses.each_with_index { |status, i| track.add_phase(Trail::Phase.new(key: (i + 1).to_s, title: status, status: status)) }
+    out = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))
+    out.scan(/<li class="(phase|camp)[^"]*"(?: data-key="(\d+)")?/).map { |kind, key| kind == "camp" ? "camp" : key }
+  end
+
+  def test_waiting_wagon_camps_before_first_unfinished_phase_when_none_active
+    assert_equal %w[1 2 camp 3 4], items_for("done", "skipped", "todo", "todo")
+    assert_equal %w[1 camp 2 3], items_for("done", "blocked", "todo")
+    assert_equal %w[camp 1], items_for("todo")
+  end
+
+  def test_no_waiting_wagon_when_a_phase_is_active_or_all_finished
+    assert_equal %w[1 2 3], items_for("done", "active", "todo")
+    assert_equal %w[1 2], items_for("done", "skipped")
+  end
+
+  def test_waiting_wagon_is_labelled_and_does_not_bob
+    out = Trail::Renderer.new.call(Trail::Board.new(tracks: [Trail::Track.new(id: "x", name: "X", phases: [Trail::Phase.new(key: "1", title: "One")])]))
+
+    assert_includes out, %(aria-label="Wagon: waiting")
+    refute_includes out, %(class="sprite sprite--wagon")
+  end
+
+  def test_progress_counts_done_phases_excluding_skipped
+    track = Trail::Track.new(id: "x", name: "X")
+    %w[done done skipped active todo].each_with_index { |status, i| track.add_phase(Trail::Phase.new(key: i.to_s, title: "T", status: status)) }
+    out = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))
+
+    assert_includes out, %(<p class="progress">2 of 4 done</p>)
+    refute_includes Trail::Renderer.new.call(Trail::Board.new(tracks: [Trail::Track.new(id: "y", name: "Y")])), %(class="progress")
+  end
+
+  def test_phase_titles_break_at_identifier_boundaries
+    track = Trail::Track.new(id: "x", name: "X")
+    track.add_phase(Trail::Phase.new(key: "1", title: "IntegrationConnectionsQuery GET /billing/ai/x connected_apps v1.2 <A&B>"))
+    out = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))
+
+    assert_includes out, "Integration<wbr>Connections<wbr>Query GET /billing<wbr>/ai<wbr>/x connected_<wbr>apps v1<wbr>.2 &lt;A&amp;B&gt;"
+  end
+
+  def test_includes_row_end_script
+    assert_includes html, "row-end"
+    assert_includes html, "ResizeObserver"
+  end
+
   def test_sprites_are_labelled_for_screen_readers
     assert_includes html, %(role="img" aria-label="Wagon: in progress")
     assert_includes html, %(aria-label="Flag: done")
