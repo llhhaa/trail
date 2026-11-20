@@ -1,0 +1,22 @@
+require "fileutils"
+require "json"
+require "optparse"
+require "time"
+
+module Trail
+  SCHEMA_VERSION = 1
+
+  class Error < StandardError; end
+
+  def self.home
+    ENV.fetch("TRAIL_HOME") { File.expand_path("~/handoff") }
+  end
+end
+
+require_relative "trail/phase"
+require_relative "trail/track"
+require_relative "trail/board"
+require_relative "trail/renderer"
+require_relative "trail/store"
+require_relative "trail/commands"
+require_relative "trail/cli"

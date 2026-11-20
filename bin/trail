@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# Tracks workstream progress in ~/handoff/trail.json and renders ~/handoff/trail.html.
+
+$LOAD_PATH.unshift File.expand_path("../lib", File.dirname(File.realpath(__FILE__)))
+require "trail"
+
+exit Trail::CLI.new(ARGV).run

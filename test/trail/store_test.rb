@@ -1,0 +1,86 @@
+require_relative "trail_helper"
+
+class TrailStoreTest < TrailTest
+  def test_missing_file_reads_as_empty_board
+    assert_empty store.read.tracks
+  end
+
+  def test_transaction_round_trips_the_board
+    store.transaction do |board|
+      track = Trail::Track.new(id: "billing-api", name: "Billing API", repos: ["widgets"])
+      track.add_phase(Trail::Phase.new(key: "8a", title: "Webhooks", status: "active"))
+      board.add_track(track)
+    end
+
+    track = store.read.track!("billing-api")
+    assert_equal "Billing API", track.name
+    assert_equal ["widgets"], track.repos
+    assert_equal [["8a", "Webhooks", "active"]], track.phases.map { |phase| [phase.key, phase.title, phase.status] }
+  end
+
+  def test_writes_schema_version
+    store.transaction { |_board| }
+
+    assert_equal Trail::SCHEMA_VERSION, JSON.parse(File.read(store.path)).fetch("schema_version")
+  end
+
+  def test_leaves_no_temp_files_behind
+    store.transaction { |_board| }
+
+    assert_empty Dir.glob(File.join(@home, "*.tmp"))
+  end
+
+  def test_keeps_previous_version_as_backup
+    store.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
+    store.transaction { |board| board.add_track(Trail::Track.new(id: "second", name: "Second")) }
+
+    backup = JSON.parse(File.read("#{store.path}.bak"))
+    assert_equal ["first"], backup.fetch("tracks").map { |track| track.fetch("id") }
+  end
+
+  def test_failed_transaction_leaves_the_file_untouched
+    store.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
+    before = File.read(store.path)
+
+    assert_raises(Trail::Error) do
+      store.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "Dup")) }
+    end
+    assert_equal before, File.read(store.path)
+  end
+
+  def test_transaction_renders_html
+    store.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
+
+    assert_includes File.read(store.html_path), "First"
+  end
+
+  def test_refuses_unknown_schema_version
+    File.write(store.path, JSON.generate("schema_version" => 99, "tracks" => []))
+
+    error = assert_raises(Trail::Error) { store.read }
+    assert_match(/schema_version 99/, error.message)
+  end
+
+  def test_refuses_corrupt_json
+    File.write(store.path, "{")
+
+    error = assert_raises(Trail::Error) { store.read }
+    assert_match(/not valid JSON/, error.message)
+  end
+
+  def test_concurrent_transactions_keep_every_write
+    store.transaction { |board| board.add_track(Trail::Track.new(id: "race", name: "Race")) }
+
+    pids = 8.times.map do |i|
+      fork do
+        Trail::Store.new(home: @home).transaction do |board|
+          board.track!("race").add_phase(Trail::Phase.new(key: i.to_s, title: "Phase #{i}"))
+        end
+        exit!(0)
+      end
+    end
+    pids.each { |pid| Process.wait(pid) }
+
+    assert_equal (0...8).map(&:to_s).sort, store.read.track!("race").phases.map(&:key).sort
+  end
+end
