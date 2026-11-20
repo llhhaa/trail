@@ -29,8 +29,15 @@ module Trail
 end
 
 require_relative "commands/track_add"
+require_relative "commands/track_set"
+require_relative "commands/track_rm"
 require_relative "commands/phase_add"
 require_relative "commands/phase_set"
+require_relative "commands/phase_rm"
+require_relative "commands/advance"
+require_relative "commands/pr_add"
+require_relative "commands/pr_rm"
+require_relative "commands/note"
 require_relative "commands/show"
 require_relative "commands/render"
 require_relative "commands/open"

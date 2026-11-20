@@ -13,9 +13,13 @@ module Trail
   end
 end
 
+require_relative "trail/pr_ref"
+require_relative "trail/plan_path"
 require_relative "trail/phase"
 require_relative "trail/track"
 require_relative "trail/board"
+require_relative "trail/html"
+require_relative "trail/track_html"
 require_relative "trail/renderer"
 require_relative "trail/store"
 require_relative "trail/commands"

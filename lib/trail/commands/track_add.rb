@@ -9,7 +9,7 @@ module Trail
         positionals, options = Arguments.parse(argv, USAGE, arity: 1) do |opts, parsed|
           opts.on("--name NAME") { |value| parsed[:name] = value }
           opts.on("--repo REPO") { |value| (parsed[:repos] ||= []) << value }
-          opts.on("--plan PATH") { |value| (parsed[:plans] ||= []) << value }
+          opts.on("--plan PATH") { |value| (parsed[:plans] ||= []) << PlanPath.normalize(value) }
         end
         new(id: positionals.first, now: context.now, **options)
       end

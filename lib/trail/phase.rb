@@ -5,7 +5,12 @@ module Trail
     attr_reader :key, :title, :status, :prs
 
     def self.from_h(hash)
-      new(key: hash.fetch("key"), title: hash.fetch("title"), status: hash.fetch("status"), prs: hash.fetch("prs", []))
+      new(
+        key: hash.fetch("key"),
+        title: hash.fetch("title"),
+        status: hash.fetch("status"),
+        prs: hash.fetch("prs", []).map { |pr| PrRef.from_h(pr) }
+      )
     end
 
     def initialize(key:, title:, status: "todo", prs: [])
@@ -35,8 +40,23 @@ module Trail
       status == "active"
     end
 
+    def todo?
+      status == "todo"
+    end
+
+    def add_pr(pr)
+      return false if prs.include?(pr)
+
+      prs << pr
+      true
+    end
+
+    def remove_pr(pr)
+      raise Error, "phase #{key} has no PR #{pr.label}" unless prs.delete(pr)
+    end
+
     def to_h
-      { "key" => key, "title" => title, "status" => status, "prs" => prs }
+      { "key" => key, "title" => title, "status" => status, "prs" => prs.map(&:to_h) }
     end
   end
 end

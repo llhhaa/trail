@@ -2,6 +2,7 @@ module Trail
   class Track
     STATUSES = %w[active parked done].freeze
     ID_FORMAT = /\A[a-z0-9][a-z0-9-]*\z/
+    NOTE_LIMIT = 160
 
     attr_reader :id, :name, :status, :repos, :plans, :note, :note_at, :updated_at, :phases
 
@@ -21,28 +22,70 @@ module Trail
 
     def initialize(id:, name:, status: "active", repos: [], plans: [], note: nil, note_at: nil, updated_at: nil, phases: [])
       raise Error, "track id #{id.inspect} must be a lowercase slug, e.g. billing-api" unless ID_FORMAT.match?(id.to_s)
-      raise Error, "track name can't be blank" if name.to_s.strip.empty?
-      raise Error, "unknown track status #{status.inspect} (expected #{STATUSES.join(', ')})" unless STATUSES.include?(status)
 
       @id = id
-      @name = name
-      @status = status
       @repos = repos
       @plans = plans
       @note = note
       @note_at = note_at
       @updated_at = updated_at
       @phases = phases
+      self.name = name
+      self.status = status
+    end
+
+    def name=(value)
+      raise Error, "track name can't be blank" if value.to_s.strip.empty?
+
+      @name = value
+    end
+
+    def status=(value)
+      raise Error, "unknown track status #{value.inspect} (expected #{STATUSES.join(', ')})" unless STATUSES.include?(value)
+
+      @status = value
+    end
+
+    def add_repos(new_repos)
+      @repos |= new_repos
+    end
+
+    def add_plans(new_plans)
+      @plans |= new_plans
     end
 
     def phase!(key)
       phases.find { |phase| phase.key == key } or raise Error, "track #{id} has no phase #{key.inspect}"
     end
 
-    def add_phase(phase)
+    def add_phase(phase, after: nil)
       raise Error, "track #{id} already has phase #{phase.key.inspect}" if phases.any? { |existing| existing.key == phase.key }
 
-      phases << phase
+      index = after ? phases.index(phase!(after)) + 1 : phases.size
+      phases.insert(index, phase)
+    end
+
+    def remove_phase(key)
+      phases.delete(phase!(key))
+    end
+
+    def advance
+      finished = phases.select(&:active?)
+      started = phases.find(&:todo?)
+      raise Error, "track #{id} has no active or todo phase to advance" if finished.empty? && started.nil?
+
+      finished.each { |phase| phase.status = "done" }
+      started&.status = "active"
+      [finished, started]
+    end
+
+    def write_note(text, time)
+      raise Error, "note can't be blank" if text.to_s.strip.empty?
+      raise Error, "note must be a single line" if text.include?("\n")
+      raise Error, "note is #{text.length} characters; the limit is #{NOTE_LIMIT}" if text.length > NOTE_LIMIT
+
+      @note = text.strip
+      @note_at = time.iso8601
     end
 
     def touch(time)

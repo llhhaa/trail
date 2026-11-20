@@ -28,10 +28,21 @@ module Trail
       end
 
       def block(track)
-        lines = ["#{track.id}: #{track.name} [#{track.status}]"]
-        lines += track.phases.map { |phase| "  [#{phase.status}] #{phase.key} #{phase.title}" }
+        lines = ["#{track.id}: #{track.name} [#{track.status}] updated #{date(track.updated_at)}"]
+        lines << "  next: #{track.note} (#{date(track.note_at)})" if track.note
+        lines += track.phases.map { |phase| "  #{phase_line(phase)}" }
+        lines << "  repos: #{track.repos.join(', ')}" if track.repos.any?
         lines += track.plans.map { |plan| "  plan: #{plan}" }
         lines.join("\n")
+      end
+
+      def phase_line(phase)
+        line = "[#{phase.status}] #{phase.key} #{phase.title}"
+        phase.prs.empty? ? line : "#{line} (#{phase.prs.map(&:label).join(', ')})"
+      end
+
+      def date(timestamp)
+        timestamp.to_s[0, 10]
       end
     end
   end

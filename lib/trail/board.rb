@@ -23,6 +23,10 @@ module Trail
       tracks << track
     end
 
+    def remove_track(id)
+      tracks.delete(track!(id))
+    end
+
     def to_h
       { "schema_version" => SCHEMA_VERSION, "tracks" => tracks.map(&:to_h) }
     end

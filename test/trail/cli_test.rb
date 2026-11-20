@@ -16,16 +16,31 @@ class TrailCLITest < TrailTest
   end
 
   def test_show_lists_unfinished_tracks
-    trail!("track", "add", "a", "--name", "A", "--plan", "~/handoff/widgets/a-plan.md")
+    plan = File.join(@home, "a-plan.md")
+    File.write(plan, "")
+    trail!("track", "add", "a", "--name", "A", "--repo", "widgets", "--plan", plan)
     trail!("phase", "add", "a", "1", "--title", "One", "--status", "done")
     trail!("phase", "add", "a", "2", "--title", "Two")
+    trail!("pr", "add", "a", "1", "https://github.com/acme/widgets/pull/12345")
+    trail!("note", "a", "PR in review")
+    trail!("track", "add", "b", "--name", "B")
+    trail!("track", "set", "b", "--status", "done")
 
     assert_equal <<~OUT, trail!("show")
-      a: A [active]
-        [done] 1 One
+      a: A [active] updated 2026-11-20
+        next: PR in review (2026-11-20)
+        [done] 1 One (widgets#12345)
         [todo] 2 Two
-        plan: ~/handoff/widgets/a-plan.md
+        repos: widgets
+        plan: #{plan}
     OUT
+  end
+
+  def test_show_named_track_includes_done_tracks
+    trail!("track", "add", "b", "--name", "B")
+    trail!("track", "set", "b", "--status", "done")
+
+    assert_equal "b: B [done] updated 2026-11-20\n", trail!("show", "b")
   end
 
   def test_show_with_no_tracks

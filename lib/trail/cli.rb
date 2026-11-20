@@ -2,8 +2,15 @@ module Trail
   class CLI
     COMMANDS = {
       %w[track add] => Commands::TrackAdd,
+      %w[track set] => Commands::TrackSet,
+      %w[track rm] => Commands::TrackRm,
       %w[phase add] => Commands::PhaseAdd,
       %w[phase set] => Commands::PhaseSet,
+      %w[phase rm] => Commands::PhaseRm,
+      %w[advance] => Commands::Advance,
+      %w[pr add] => Commands::PrAdd,
+      %w[pr rm] => Commands::PrRm,
+      %w[note] => Commands::Note,
       %w[show] => Commands::Show,
       %w[render] => Commands::Render,
       %w[open] => Commands::Open
