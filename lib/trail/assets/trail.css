@@ -3,6 +3,7 @@
   --sky: #1c2347;
   --horizon: #33356c;
   --scenery-height: 60px;
+  --scenery-clearance: 80px;
   --panel: #232b55;
   --panel-deep: #1a2147;
   --edge: #3a4478;
@@ -27,7 +28,7 @@
 
 body {
   margin: 0;
-  padding: 2.5rem 2rem calc(var(--scenery-height) + 3rem);
+  padding: 2.5rem 2rem calc(var(--scenery-clearance) + 3rem);
   background-color: var(--sky);
   color: var(--moon);
   font: 1.375rem/1.2 var(--body);
@@ -47,17 +48,34 @@ body::before {
     linear-gradient(var(--sky-top), var(--sky) 55%, var(--horizon));
 }
 
-body::after {
-  content: "";
+.frontier, body::after {
   position: fixed;
   inset: auto 0 0;
   height: var(--scenery-height);
-  z-index: 1;
   pointer-events: none;
-  background:
-    var(--scenery-prairie) left bottom repeat-x,
-    var(--scenery-hills) left bottom repeat-x;
 }
+
+.frontier {
+  z-index: 1;
+  background: var(--scenery-hills) left bottom repeat-x;
+}
+
+body::after {
+  content: "";
+  z-index: 2;
+  background: var(--scenery-prairie) left bottom repeat-x;
+}
+
+.prop {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  filter: brightness(0.8);
+}
+
+.prop--riders .sprite + .sprite { margin-left: calc(-2 * var(--pixel)); }
+.prop--riders .sprite:nth-child(even) { margin-bottom: var(--pixel); }
+.prop--flipped { transform: scaleX(-1); }
 
 h1, h2, h3, .phase-key, summary {
   font-family: var(--heading);
@@ -183,7 +201,7 @@ details[open] summary { margin-bottom: 1.25rem; }
 }
 
 @media (max-width: 40rem) {
-  body { padding: 1.5rem 1rem calc(var(--scenery-height) + 2rem); }
+  body { padding: 1.5rem 1rem calc(var(--scenery-clearance) + 2rem); }
   .track { padding: 1rem; }
   :root { --card-width: 8.5rem; }
   .phases > li:not(:last-child)::after { flex-basis: 1.25rem; }

@@ -4,7 +4,7 @@ module Trail
 
     ASSETS = File.expand_path("assets", __dir__)
     STYLES = File.read(File.join(ASSETS, "trail.css")).freeze
-    SCRIPTS = %w[relative_time.js trail_rows.js].map { |name| File.read(File.join(ASSETS, name)) }.join.freeze
+    SCRIPTS = %w[relative_time.js trail_rows.js frontier.js].map { |name| File.read(File.join(ASSETS, name)) }.join.freeze
     FONTS = "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap".freeze
 
     def call(board)
@@ -25,6 +25,7 @@ module Trail
         <body>
           <h1>Trail</h1>
         #{board_html(board.tracks)}
+        #{Scenery::FRONTIER_HTML}
           <script>#{SCRIPTS}</script>
         </body>
         </html>

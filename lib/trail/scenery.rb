@@ -49,8 +49,66 @@ module Trail
       qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
     ])
 
+    RIDER = Sprites::Sprite.new(name: "rider", label: "Rider on horseback", rows: %w[
+      ........kk..........
+      .......krrk.........
+      .......kkrr.........
+      .......ksss.......k.
+      .......ksssr....kkO.
+      ........sss.r..kkOOk
+      ...kk.uUumuUOOOkOOOO
+      ..kkOOOOOmOOOOOOOO.O
+      ..k.OOOOOmOOOOOOO...
+      ..k.OOOOOOOOOOOOO...
+      ....OO.OO....OO.OO..
+      ....O...O....O...O..
+      ....O...O....O...O..
+      ....k...k....k...k..
+    ])
+
+    FORT = Sprites::Sprite.new(name: "fort", label: "Fort", rows: %w[
+      ....................kff.....
+      ....................kfff....
+      ....................k.......
+      ..................BBBBBB....
+      ..................BbbbbB....
+      ..................BbffbB....
+      .b.b.b.b.b.b.b.b..BbbbbB.b.b
+      bbbbbbbbbbbbbbbbbbBbbbbBbbbb
+      bBbBbBbBbBbBbBbBbBBbkkbBbBbB
+      bBbBbBbBkkkkbBbBbBBbbbbBbBbB
+      bBbBbBbBkkkkbBbBbBBbbbbBbBbB
+      bBbBbBbBkBBkbBbBbBBbbbbBbBbB
+      bBbBbBbBkkkkbBbBbBBbbbbBbBbB
+      BBBBBBBBkkkkBBBBBBBBBBBBBBBB
+    ])
+
+    TOWN = Sprites::Sprite.new(name: "town", label: "Small town", rows: %w[
+      ....w...........................
+      ...www..........................
+      ....w...........................
+      ...BBB..........................
+      ...BpB.........bbbbbbbb.........
+      ..BBBBB........bhhhhhhb.........
+      .BBBBBBB.......bbbbbbbb.....B...
+      .ppppppp.......bffbbffb....BBB..
+      .pfpppfp.......bffbbffb...BBBBB.
+      .pfpppfp.......bbbbbbbb..BBBBBBB
+      .ppppppp.......bbbbbbbb...mmmmm.
+      .pppkppp.......bffbkkfb...mfmfm.
+      .pppkppp.......bbbbkkbb...mmkmm.
+      .pppkppp.......bbbbkkbb...mmkmm.
+    ])
+
     ALL = [MOON, HILLS, PRAIRIE].freeze
+    PROPS = { "riders" => RIDER, "fort" => FORT, "town" => TOWN }.freeze
 
     CSS = ":root { #{ALL.map { |sprite| %(--scenery-#{sprite.name}: url("#{sprite.to_data_uri}");) }.join(' ')} }".freeze
+
+    FRONTIER_HTML = <<~HTML.chomp.freeze
+      <div class="frontier" aria-hidden="true">
+        <template id="frontier-props">#{PROPS.map { |name, sprite| %(<div class="prop prop--#{name}" data-prop="#{name}">#{sprite.to_svg}</div>) }.join}</template>
+      </div>
+    HTML
   end
 end

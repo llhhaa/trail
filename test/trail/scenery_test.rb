@@ -10,6 +10,25 @@ class TrailSceneryTest < TrailTest
     end
   end
 
+  def test_props_are_rectangular_use_palette_keys_and_share_a_height
+    allowed = Trail::Sprites::PALETTE.keys + ["."]
+
+    Trail::Scenery::PROPS.each_value do |sprite|
+      assert_equal [sprite.width], sprite.rows.map(&:length).uniq, sprite.name
+      assert_empty sprite.rows.join.chars.uniq - allowed, sprite.name
+    end
+    assert_equal [14], Trail::Scenery::PROPS.values.map(&:height).uniq
+  end
+
+  def test_renderer_ships_props_in_a_hidden_template_with_the_placement_script
+    html = Trail::Renderer.new.call(Trail::Board.new)
+    template = html[%r{<template id="frontier-props">(.*?)</template>}m, 1]
+
+    assert_includes html, %(<div class="frontier" aria-hidden="true">)
+    assert_equal %w[riders fort town], template.scan(/data-prop="(\w+)"/).flatten
+    assert_includes html, %(getElementById("frontier-props"))
+  end
+
   def test_ground_tiles_fill_their_bottom_row_so_they_repeat_without_gaps
     [Trail::Scenery::HILLS, Trail::Scenery::PRAIRIE].each do |sprite|
       refute_includes sprite.rows.last, ".", sprite.name

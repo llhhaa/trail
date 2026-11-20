@@ -25,7 +25,8 @@ module Trail
       "V" => "#3a4380",
       "q" => "#152620",
       "Q" => "#2a4733",
-      "y" => "#4c7a4f"
+      "y" => "#4c7a4f",
+      "r" => "#9a6a48"
     }.freeze
 
     class Sprite
