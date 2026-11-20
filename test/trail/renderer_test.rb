@@ -24,18 +24,51 @@ class TrailRendererTest < TrailTest
     assert_equal %w[1 2 3], keys
   end
 
-  def test_wagon_sits_on_active_phase_only
-    phases = html.scan(%r{<li class="phase[^>]*>.*?</li>}m)
+  def test_each_phase_renders_its_status_landmark
+    statuses = Trail::Phase::STATUSES
+    track = Trail::Track.new(id: "x", name: "X")
+    statuses.each_with_index { |status, i| track.add_phase(Trail::Phase.new(key: i.to_s, title: status, status: status)) }
+    phases = Trail::Renderer.new.call(Trail::Board.new(tracks: [track])).scan(%r{<li class="phase[^>]*>.*?</li>}m)
 
-    assert_equal [false, true, false], phases.map { |phase| phase.include?("data-wagon") }
+    expected = statuses.map { |status| Trail::Sprites.for(status).name }
+    assert_equal expected, phases.map { |phase| phase[/sprite--(\w+)/, 1] }
   end
 
-  def test_escapes_html
+  def test_wagon_appears_once_per_active_phase
+    track = Trail::Track.new(id: "x", name: "X")
+    track.add_phase(Trail::Phase.new(key: "1", title: "One", status: "active"))
+    track.add_phase(Trail::Phase.new(key: "2", title: "Two", status: "active"))
+    track.add_phase(Trail::Phase.new(key: "3", title: "Three"))
+    out = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))
+    phases = out.scan(%r{<li class="phase[^>]*>.*?</li>}m)
+
+    assert_equal [1, 1, 0], phases.map { |phase| phase.scan("sprite--wagon").size }
+    assert_equal 2, out.scan(%(<svg class="sprite sprite--wagon")).size
+  end
+
+  def test_sprites_are_labelled_for_screen_readers
+    assert_includes html, %(role="img" aria-label="Wagon: in progress")
+    assert_includes html, %(aria-label="Flag: done")
+  end
+
+  def test_includes_theme_fonts_and_reduced_motion_guard
+    assert_includes html, "family=Press+Start+2P&family=VT323"
+    assert_includes html, "prefers-reduced-motion: reduce"
+  end
+
+  def test_escapes_names_titles_and_notes
     track = Trail::Track.new(id: "x", name: "<script>alert('x')</script>")
+    track.add_phase(Trail::Phase.new(key: "<1>", title: "<b>bold</b> & co"))
+    track.write_note(%(<img src=x onerror="y">), NOW)
     out = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))
 
     refute_includes out, "<script>alert"
+    refute_includes out, "<b>bold"
+    refute_includes out, "<img"
     assert_includes out, "&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;"
+    assert_includes out, %(data-key="&lt;1&gt;")
+    assert_includes out, "&lt;b&gt;bold&lt;/b&gt; &amp; co"
+    assert_includes out, "&lt;img src=x onerror=&quot;y&quot;&gt;"
   end
 
   def test_empty_board
@@ -52,7 +85,7 @@ class TrailRendererTest < TrailTest
 
     assert_equal %w[active-one parked-one done-one], out.scan(/id="track-([^"]+)"/).flatten
     assert_match(%r{<details class="group group--arrived">\s*<summary>Arrived \(1\)</summary>\s*<section[^>]*id="track-done-one"}, out)
-    assert_includes out, %(<span class="camped">camped</span>)
+    assert_match(%r{<h2>Camped</h2>\s*<section class="track track--parked"}, out)
   end
 
   def test_omits_empty_groups
@@ -78,7 +111,7 @@ class TrailRendererTest < TrailTest
     track.touch(NOW)
     out = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))
 
-    assert_includes out, "next: PR 2 in review"
+    assert_includes out, %(<span class="note-label">Next:</span> PR 2 in review)
     assert_equal 2, out.scan(%(<time datetime="#{NOW.iso8601}" data-relative>2026-11-20</time>)).size
     assert_includes out, "Intl.RelativeTimeFormat"
   end

@@ -2,35 +2,10 @@ module Trail
   class Renderer
     include Html
 
-    STYLES = <<~CSS.freeze
-      body { font-family: ui-monospace, monospace; margin: 2rem; background: #fff; color: #222; }
-      .track { border: 1px solid #999; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
-      .track header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-      .track h3 { margin: 0; }
-      .track--parked { opacity: 0.55; }
-      .camped { font-size: 0.75rem; text-transform: uppercase; }
-      .updated, .note-at { color: #666; font-size: 0.85rem; }
-      .phases { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; list-style: none; padding: 0; }
-      .phase { border: 1px solid #555; border-radius: 6px; padding: 0.5rem 0.75rem; text-align: center; }
-      .phase + .phase::before { content: "→ "; }
-      .phase--done { opacity: 0.6; }
-      .phase--skipped { text-decoration: line-through; opacity: 0.4; }
-      .wagon { display: block; font-size: 0.8rem; }
-    CSS
-
-    RELATIVE_TIME_SCRIPT = <<~JS.freeze
-      (() => {
-        const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-        const units = [["day", 86400], ["hour", 3600], ["minute", 60]];
-        document.querySelectorAll("time[data-relative]").forEach((el) => {
-          const seconds = (Date.parse(el.dateTime) - Date.now()) / 1000;
-          if (Number.isNaN(seconds)) return;
-          const [unit, size] = units.find(([, s]) => Math.abs(seconds) >= s) || ["minute", 60];
-          el.textContent = format.format(Math.round(seconds / size), unit);
-          el.title = el.dateTime;
-        });
-      })();
-    JS
+    ASSETS = File.expand_path("assets", __dir__)
+    STYLES = File.read(File.join(ASSETS, "trail.css")).freeze
+    RELATIVE_TIME_SCRIPT = File.read(File.join(ASSETS, "relative_time.js")).freeze
+    FONTS = "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap".freeze
 
     def call(board)
       <<~HTML
@@ -41,6 +16,9 @@ module Trail
           <meta name="viewport" content="width=device-width, initial-scale=1">
           <meta http-equiv="refresh" content="30">
           <title>Trail</title>
+          <link rel="preconnect" href="https://fonts.googleapis.com">
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+          <link rel="stylesheet" href="#{FONTS}">
           <style>#{STYLES}</style>
         </head>
         <body>
@@ -55,7 +33,7 @@ module Trail
     private
 
     def board_html(tracks)
-      return "  <p>No tracks yet.</p>" if tracks.empty?
+      return %(  <p class="empty">No tracks yet. Add one with <code>~/bin/trail track add</code>.</p>) if tracks.empty?
 
       by_status = tracks.group_by(&:status)
       [

@@ -9,9 +9,9 @@ module Trail
     def to_s
       <<~HTML.chomp
         <section class="track track--#{h(track.status)}" id="track-#{h(track.id)}">
-          <header>
-            <h3>#{h(track.name)}#{camped_label}</h3>
-            <p class="updated">updated #{relative_time(track.updated_at)}</p>
+          <header class="track-head">
+            <h3>#{h(track.name)}</h3>
+            <p class="updated">Updated #{relative_time(track.updated_at)}</p>
           </header>
         #{note_html}
           <ol class="phases">
@@ -25,21 +25,20 @@ module Trail
 
     attr_reader :track
 
-    def camped_label
-      track.status == "parked" ? %( <span class="camped">camped</span>) : ""
-    end
-
     def note_html
       return "" unless track.note
 
-      %(  <p class="note">next: #{h(track.note)} <span class="note-at">(#{relative_time(track.note_at)})</span></p>)
+      %(  <p class="note"><span class="note-label">Next:</span> #{h(track.note)} <span class="note-at">(#{relative_time(track.note_at)})</span></p>)
     end
 
     def phase_html(phase)
-      wagon = phase.active? ? %(<span class="wagon" data-wagon>[wagon]</span>) : ""
       <<~HTML.chomp
-        <li class="phase phase--#{h(phase.status)}" data-key="#{h(phase.key)}">#{wagon}
-          <strong>Phase #{h(phase.key)}</strong><br>#{h(phase.title)}#{prs_html(phase.prs)}
+        <li class="phase phase--#{h(phase.status)}" data-key="#{h(phase.key)}">
+          <div class="landmark">
+            <div class="sprite-slot">#{Sprites.for(phase.status).to_svg}</div>
+            <p class="phase-key">Phase #{h(phase.key)}</p>
+            <p class="phase-title">#{h(phase.title)}</p>#{prs_html(phase.prs)}
+          </div>
         </li>
       HTML
     end
@@ -48,7 +47,7 @@ module Trail
       return "" if prs.empty?
 
       links = prs.map { |pr| %(<a href="#{h(pr.url)}">#{h(pr.label)}</a>) }
-      %(<br><span class="prs">#{links.join(' ')}</span>)
+      %(\n    <p class="prs">#{links.join(' ')}</p>)
     end
   end
 end

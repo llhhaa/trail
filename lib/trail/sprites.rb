@@ -1,0 +1,174 @@
+module Trail
+  module Sprites
+    PALETTE = {
+      "k" => "#2b1d14",
+      "w" => "#efe3c4",
+      "s" => "#c8b78f",
+      "b" => "#a06a3b",
+      "B" => "#5c3a1f",
+      "h" => "#e0b33a",
+      "o" => "#a86f43",
+      "O" => "#6e4528",
+      "n" => "#f2ead2",
+      "f" => "#f0b44c",
+      "p" => "#d8cfb6",
+      "m" => "#b07a45",
+      "g" => "#6f9a55",
+      "G" => "#476b37",
+      "u" => "#3f7fb5",
+      "U" => "#9cc8e6",
+      "d" => "#9a7448",
+      "D" => "#5b4630"
+    }.freeze
+
+    class Sprite
+      attr_reader :name, :label, :rows
+
+      def initialize(name:, label:, rows:)
+        @name = name
+        @label = label
+        @rows = rows
+      end
+
+      def width
+        rows.first.length
+      end
+
+      def height
+        rows.length
+      end
+
+      def to_svg(scale: 4)
+        <<~SVG.chomp
+          <svg class="sprite sprite--#{name}" viewBox="0 0 #{width} #{height}" width="#{width * scale}" height="#{height * scale}" shape-rendering="crispEdges" role="img" aria-label="#{label}">#{rects}</svg>
+        SVG
+      end
+
+      private
+
+      def rects
+        rows.each_with_index.map { |row, y| row_rects(row, y) }.join
+      end
+
+      def row_rects(row, y)
+        x = 0
+        row.chars.chunk_while { |a, b| a == b }.filter_map do |run|
+          start = x
+          x += run.size
+          next if run.first == "."
+
+          %(<rect x="#{start}" y="#{y}" width="#{run.size}" height="1" fill="#{PALETTE.fetch(run.first)}"/>)
+        end.join
+      end
+    end
+
+    WAGON = Sprite.new(name: "wagon", label: "Wagon: in progress", rows: %w[
+      ................................
+      ....kkkkkkkkkkk.................
+      ...kwwswwwswwwwk................
+      ..kwwwswwwswwwwwk...............
+      ..kwwwswwwswwwwwk...............
+      ..kwwwswwwswwwwwk...........n..n
+      ..kwwwswwwswwwwwk...........OOOO
+      .BBBBBBBBBBBBBBBBBB..oooooooOOkO
+      .BbbbbbbbbbbbbbbbbBkkoooooooOOOO
+      .BBBBBBBBBBBBBBBBBB..ooooooooOO.
+      ...bbbbb....bbbbb....oooooooo...
+      ..bB.B.Bb..bB.B.Bb....oO...oO...
+      ..b.BhB.b..b.BhB.b....oO...oO...
+      ..bB.B.Bb..bB.B.Bb....oO...oO...
+      ...bbbbb....bbbbb.....kk...kk...
+      ................................
+    ])
+
+    SIGNPOST = Sprite.new(name: "signpost", label: "Signpost: not started", rows: %w[
+      ................
+      .......BB.......
+      ..kkkkkkkkkkk...
+      ..kmmmmmmmmmmk..
+      ..kmmmmmmmmmmmk.
+      ..kmmmmmmmmmmk..
+      ..kkkkkkkkkkk...
+      .......BB.......
+      ...kkkkkkkkkkk..
+      ..kmmmmmmmmmmk..
+      .kmmmmmmmmmmmk..
+      ..kmmmmmmmmmmk..
+      ...kkkkkkkkkkk..
+      .......BB.......
+      .....gGBBGg.....
+      ...gGgGggGgGg...
+    ])
+
+    FLAG = Sprite.new(name: "flag", label: "Flag: done", rows: %w[
+      ....k...........
+      ....pkkkkkkk....
+      ....pkffffffkk..
+      ....pkffffffffk.
+      ....pkffffffkk..
+      ....pkkkkkkk....
+      ....p...........
+      ....p...........
+      ....p...........
+      ....p...........
+      ....p...........
+      ....p...........
+      ....p...........
+      ..ddpdd.........
+      .dDddDddd.......
+      dDdddDddddDd....
+    ])
+
+    RIVER = Sprite.new(name: "river", label: "River crossing with a broken wheel: blocked", rows: %w[
+      ................
+      ................
+      ......mmm.......
+      ....mm.b.mm.....
+      ...m...b........
+      ..m.b..b..b.....
+      ..m..b.b.b......
+      .m....bhb....b..
+      .mbbbbhhhbbb..b.
+      .m....bhb.......
+      uUUuuUUUUUuuuUUu
+      uuuuuuuuuuuuuuuu
+      uuuUUuuuuuuUUuuu
+      uuuuuuuuuuuuuuuu
+      uUUuuuuuUUuuuuuu
+      uuuuuuuuuuuuuuuu
+    ])
+
+    FADED_TRACKS = Sprite.new(name: "tracks", label: "Faded tracks: skipped", rows: %w[
+      ................
+      ................
+      ................
+      ................
+      ................
+      ................
+      ................
+      ..........g.....
+      ....g....gG.....
+      dddd.ddd..dd.d..
+      dddd.ddd..dd.d..
+      ........gG......
+      .dddd..dd.ddd..d
+      .dddd..dd.ddd..d
+      ...gG.......g...
+      ................
+    ])
+
+    BY_STATUS = {
+      "todo" => SIGNPOST,
+      "active" => WAGON,
+      "blocked" => RIVER,
+      "done" => FLAG,
+      "skipped" => FADED_TRACKS
+    }.freeze
+
+    ALL = BY_STATUS.values.freeze
+
+    def self.for(status)
+      BY_STATUS.fetch(status)
+    end
+  end
+end
