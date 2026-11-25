@@ -26,15 +26,13 @@ module Trail
     attr_reader :track
 
     def progress_html
-      planned = track.phases.reject { |phase| phase.status == "skipped" }
-      return "" if planned.empty?
+      return '' if track.planned_phases.empty?
 
-      done = planned.count { |phase| phase.status == "done" }
-      %(\n    <p class="progress">#{done} of #{planned.size} done</p>)
+      %(\n    <p class="progress">#{track.done_phases.size} of #{track.planned_phases.size} done</p>)
     end
 
     def note_html
-      return "" unless track.note
+      return '' unless track.note
 
       %(  <p class="note">#{h(track.note)} <span class="note-at">(#{relative_time(track.note_at)})</span></p>)
     end
@@ -75,7 +73,7 @@ module Trail
     end
 
     def prs_html(prs)
-      return "" if prs.empty?
+      return '' if prs.empty?
 
       links = prs.map { |pr| %(<a href="#{h(pr.url)}">#{h(pr.label)}</a>) }
       %(\n    <p class="prs">#{links.join(' ')}</p>)

@@ -172,6 +172,25 @@ module Trail
       ................
     ])
 
+    OX = Sprite.new(name: "ox", label: "Ox", rows: %w[
+      ........
+      .s......
+      .ss.....
+      ..sssOOO
+      ...sOooo
+      .kkOoooo
+      kOOOoooo
+      .kkOokoo
+      ...Ooooo
+      ...Ooooo
+      ...Occcc
+      ..Occccc
+      ..Occkcc
+      ..Occccc
+      ...Occcc
+      ....OOOO
+    ].map { |half| half + half.reverse })
+
     BY_STATUS = {
       "todo" => SIGNPOST,
       "active" => WAGON,
@@ -180,7 +199,7 @@ module Trail
       "skipped" => FADED_TRACKS
     }.freeze
 
-    ALL = BY_STATUS.values.freeze
+    ALL = (BY_STATUS.values + [OX]).freeze
 
     def self.for(status)
       BY_STATUS.fetch(status)

@@ -2,10 +2,13 @@ module Trail
   class Renderer
     include Html
 
-    ASSETS = File.expand_path("assets", __dir__)
-    STYLES = File.read(File.join(ASSETS, "trail.css")).freeze
-    SCRIPTS = %w[relative_time.js trail_rows.js frontier.js].map { |name| File.read(File.join(ASSETS, name)) }.join.freeze
-    FONTS = "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap".freeze
+    ASSETS = File.expand_path('assets', __dir__)
+    STYLES = File.read(File.join(ASSETS, 'trail.css')).freeze
+    SCRIPTS = %w[relative_time.js trail_rows.js frontier.js toc.js].map do |name|
+      File.read(File.join(ASSETS, name))
+    end.join.freeze
+    FONTS = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap'.freeze
+    GROUP_HEADINGS = { 'active' => 'On the trail', 'parked' => 'Camped', 'done' => 'Arrived' }.freeze
 
     def call(board)
       <<~HTML
@@ -16,6 +19,7 @@ module Trail
           <meta name="viewport" content="width=device-width, initial-scale=1">
           <meta http-equiv="refresh" content="30">
           <title>Trail</title>
+          <link rel="icon" type="image/svg+xml" href="#{Sprites::OX.to_data_uri}">
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
           <link rel="stylesheet" href="#{FONTS}">
@@ -23,8 +27,11 @@ module Trail
         #{STYLES}</style>
         </head>
         <body>
+          <main>
           <h1>Trail</h1>
         #{board_html(board.tracks)}
+          </main>
+        #{TocHtml.new(board.tracks)}
         #{Scenery::FRONTIER_HTML}
           <script>#{SCRIPTS}</script>
         </body>
@@ -39,18 +46,18 @@ module Trail
 
       by_status = tracks.group_by(&:status)
       [
-        group_html("On the trail", by_status["active"]),
-        group_html("Camped", by_status["parked"]),
-        arrived_html(by_status["done"])
+        group_html('active', by_status['active']),
+        group_html('parked', by_status['parked']),
+        arrived_html(by_status['done'])
       ].compact.join("\n")
     end
 
-    def group_html(heading, tracks)
+    def group_html(status, tracks)
       return unless tracks
 
       <<~HTML.chomp
         <section class="group">
-          <h2>#{h(heading)}</h2>
+          <h2>#{h(GROUP_HEADINGS.fetch(status))}</h2>
         #{tracks.map { |track| TrackHtml.new(track) }.join("\n")}
         </section>
       HTML
@@ -60,8 +67,8 @@ module Trail
       return unless tracks
 
       <<~HTML.chomp
-        <details class="group group--arrived">
-          <summary>Arrived (#{tracks.size})</summary>
+        <details class="group group--arrived" id="arrived">
+          <summary>#{h(GROUP_HEADINGS.fetch('done'))} (#{tracks.size})</summary>
         #{tracks.map { |track| TrackHtml.new(track) }.join("\n")}
         </details>
       HTML

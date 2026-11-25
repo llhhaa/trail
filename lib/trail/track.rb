@@ -8,20 +8,24 @@ module Trail
 
     def self.from_h(hash)
       new(
-        id: hash.fetch("id"),
-        name: hash.fetch("name"),
-        status: hash.fetch("status"),
-        repos: hash.fetch("repos", []),
-        plans: hash.fetch("plans", []),
-        note: hash["note"],
-        note_at: hash["note_at"],
-        updated_at: hash["updated_at"],
-        phases: hash.fetch("phases", []).map { |phase| Phase.from_h(phase) }
+        id: hash.fetch('id'),
+        name: hash.fetch('name'),
+        status: hash.fetch('status'),
+        repos: hash.fetch('repos', []),
+        plans: hash.fetch('plans', []),
+        note: hash['note'],
+        note_at: hash['note_at'],
+        updated_at: hash['updated_at'],
+        phases: hash.fetch('phases', []).map { |phase| Phase.from_h(phase) }
       )
     end
 
-    def initialize(id:, name:, status: "active", repos: [], plans: [], note: nil, note_at: nil, updated_at: nil, phases: [])
-      raise Error, "track id #{id.inspect} must be a lowercase slug, e.g. billing-api" unless ID_FORMAT.match?(id.to_s)
+    def initialize(id:, name:, status: 'active', repos: [], plans: [], note: nil, note_at: nil, updated_at: nil,
+                   phases: [])
+      unless ID_FORMAT.match?(id.to_s)
+        raise Error,
+              "track id #{id.inspect} must be a lowercase slug, e.g. billing-api"
+      end
 
       @id = id
       @repos = repos
@@ -41,7 +45,10 @@ module Trail
     end
 
     def status=(value)
-      raise Error, "unknown track status #{value.inspect} (expected #{STATUSES.join(', ')})" unless STATUSES.include?(value)
+      unless STATUSES.include?(value)
+        raise Error,
+              "unknown track status #{value.inspect} (expected #{STATUSES.join(', ')})"
+      end
 
       @status = value
     end
@@ -59,10 +66,20 @@ module Trail
     end
 
     def add_phase(phase, after: nil)
-      raise Error, "track #{id} already has phase #{phase.key.inspect}" if phases.any? { |existing| existing.key == phase.key }
+      raise Error, "track #{id} already has phase #{phase.key.inspect}" if phases.any? do |existing|
+        existing.key == phase.key
+      end
 
       index = after ? phases.index(phase!(after)) + 1 : phases.size
       phases.insert(index, phase)
+    end
+
+    def planned_phases
+      phases.reject { |phase| phase.status == 'skipped' }
+    end
+
+    def done_phases
+      phases.select { |phase| phase.status == 'done' }
     end
 
     def remove_phase(key)
@@ -74,14 +91,14 @@ module Trail
       started = phases.find(&:todo?)
       raise Error, "track #{id} has no active or todo phase to advance" if finished.empty? && started.nil?
 
-      finished.each { |phase| phase.status = "done" }
-      started&.status = "active"
+      finished.each { |phase| phase.status = 'done' }
+      started&.status = 'active'
       [finished, started]
     end
 
     def write_note(text, time)
       raise Error, "note can't be blank" if text.to_s.strip.empty?
-      raise Error, "note must be a single line" if text.include?("\n")
+      raise Error, 'note must be a single line' if text.include?("\n")
       raise Error, "note is #{text.length} characters; the limit is #{NOTE_LIMIT}" if text.length > NOTE_LIMIT
 
       @note = text.strip
@@ -94,15 +111,15 @@ module Trail
 
     def to_h
       {
-        "id" => id,
-        "name" => name,
-        "status" => status,
-        "repos" => repos,
-        "plans" => plans,
-        "note" => note,
-        "note_at" => note_at,
-        "updated_at" => updated_at,
-        "phases" => phases.map(&:to_h)
+        'id' => id,
+        'name' => name,
+        'status' => status,
+        'repos' => repos,
+        'plans' => plans,
+        'note' => note,
+        'note_at' => note_at,
+        'updated_at' => updated_at,
+        'phases' => phases.map(&:to_h)
       }
     end
   end
