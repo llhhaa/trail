@@ -3,10 +3,10 @@ module Trail
     attr_reader :tracks
 
     def self.from_h(hash)
-      version = hash.fetch("schema_version")
+      version = Fields.record(hash, "trail.json").fetch("schema_version")
       raise Error, "trail.json has schema_version #{version}; this trail understands #{SCHEMA_VERSION}" unless version == SCHEMA_VERSION
 
-      new(tracks: hash.fetch("tracks").map { |track| Track.from_h(track) })
+      new(tracks: Fields.list(hash.fetch("tracks"), "tracks").map { |track| Track.from_h(track) })
     end
 
     def initialize(tracks: [])

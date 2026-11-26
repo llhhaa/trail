@@ -7,16 +7,17 @@ module Trail
     attr_reader :id, :name, :status, :repos, :plans, :note, :note_at, :updated_at, :phases
 
     def self.from_h(hash)
+      Fields.record(hash, 'track')
       new(
         id: hash.fetch('id'),
         name: hash.fetch('name'),
         status: hash.fetch('status'),
-        repos: hash.fetch('repos', []),
-        plans: hash.fetch('plans', []),
+        repos: Fields.list(hash.fetch('repos', []), 'repos'),
+        plans: Fields.list(hash.fetch('plans', []), 'plans'),
         note: hash['note'],
         note_at: hash['note_at'],
         updated_at: hash['updated_at'],
-        phases: hash.fetch('phases', []).map { |phase| Phase.from_h(phase) }
+        phases: Fields.list(hash.fetch('phases', []), 'phases').map { |phase| Phase.from_h(phase) }
       )
     end
 

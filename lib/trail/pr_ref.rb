@@ -10,6 +10,7 @@ module Trail
     end
 
     def self.from_h(hash)
+      Fields.record(hash, "pr")
       new(owner: hash.fetch("owner"), repo: hash.fetch("repo"), number: hash.fetch("number"))
     end
 

@@ -14,6 +14,7 @@ module Trail
   end
 end
 
+require_relative 'trail/fields'
 require_relative 'trail/pr_ref'
 require_relative 'trail/plan_path'
 require_relative 'trail/phase'

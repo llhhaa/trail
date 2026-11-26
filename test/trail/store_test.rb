@@ -85,10 +85,24 @@ class TrailStoreTest < TrailTest
   end
 
   def test_refuses_json_with_the_wrong_shape
-    File.write(store.path, JSON.generate([]))
+    phase = { "key" => "1", "title" => "T", "status" => "todo" }
+    track = { "id" => "a", "name" => "A", "status" => "active" }
+    {
+      [] => "trail.json must be an object",
+      { "tracks" => "oops" } => "tracks must be a list",
+      { "tracks" => nil } => "tracks must be a list",
+      { "tracks" => ["oops"] } => "track must be an object",
+      { "tracks" => [track.merge("phases" => "oops")] } => "phases must be a list",
+      { "tracks" => [track.merge("repos" => "oops")] } => "repos must be a list",
+      { "tracks" => [track.merge("phases" => [phase.merge("prs" => "oops")])] } => "prs must be a list",
+      { "tracks" => [track.merge("phases" => [phase.merge("prs" => ["oops"])])] } => "pr must be an object"
+    }.each do |body, message|
+      body = body.merge("schema_version" => 1) if body.is_a?(Hash)
+      File.write(store.path, JSON.generate(body))
 
-    error = assert_raises(Trail::Error) { store.read }
-    assert_match(/malformed/, error.message)
+      error = assert_raises(Trail::Error, body.inspect) { store.read }
+      assert_includes error.message, "malformed (#{message}", body.inspect
+    end
   end
 
   def test_concurrent_transactions_keep_every_write

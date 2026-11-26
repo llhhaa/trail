@@ -5,11 +5,12 @@ module Trail
     attr_reader :key, :title, :status, :prs
 
     def self.from_h(hash)
+      Fields.record(hash, "phase")
       new(
         key: hash.fetch("key"),
         title: hash.fetch("title"),
         status: hash.fetch("status"),
-        prs: hash.fetch("prs", []).map { |pr| PrRef.from_h(pr) }
+        prs: Fields.list(hash.fetch("prs", []), "prs").map { |pr| PrRef.from_h(pr) }
       )
     end
 
