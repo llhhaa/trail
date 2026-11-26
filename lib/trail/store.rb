@@ -21,6 +21,8 @@ module Trail
       Board.from_h(JSON.parse(File.read(path)))
     rescue JSON::ParserError => e
       raise Error, "#{path} is not valid JSON (#{e.message}); restore it from #{backup_path}"
+    rescue KeyError, TypeError => e
+      raise Error, "#{path} is malformed (#{e.message}); restore it from #{backup_path}"
     end
 
     def transaction
@@ -55,8 +57,13 @@ module Trail
     end
 
     def write(board)
-      FileUtils.cp(path, backup_path) if File.exist?(path)
-      atomic_write(path, "#{JSON.pretty_generate(board.to_h)}\n")
+      content = "#{JSON.pretty_generate(board.to_h)}\n"
+      if File.exist?(path)
+        return if File.read(path) == content
+
+        FileUtils.cp(path, backup_path)
+      end
+      atomic_write(path, content)
     end
 
     def write_html(board)

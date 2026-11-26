@@ -1,7 +1,7 @@
 module Trail
   module Commands
     class PhaseAdd
-      include Mutation
+      include TrackMutation
 
       USAGE = "phase add TRACK KEY --title TITLE [--after KEY] [--status STATUS]"
 
@@ -24,10 +24,8 @@ module Trail
         @status = status
       end
 
-      def call(board)
-        track = board.track!(@track_id)
+      def apply(track, _time)
         track.add_phase(Phase.new(key: @key, title: @title, status: @status), after: @after)
-        track.touch(@now.call)
         "added phase #{@key} to #{track.id}"
       end
     end

@@ -97,11 +97,12 @@ module Trail
     end
 
     def write_note(text, time)
-      raise Error, "note can't be blank" if text.to_s.strip.empty?
-      raise Error, 'note must be a single line' if text.include?("\n")
-      raise Error, "note is #{text.length} characters; the limit is #{NOTE_LIMIT}" if text.length > NOTE_LIMIT
+      note = text.to_s.strip
+      raise Error, "note can't be blank" if note.empty?
+      raise Error, 'note must be a single line' if note.include?("\n")
+      raise Error, "note is #{note.length} characters; the limit is #{NOTE_LIMIT}" if note.length > NOTE_LIMIT
 
-      @note = text.strip
+      @note = note
       @note_at = time.iso8601
     end
 

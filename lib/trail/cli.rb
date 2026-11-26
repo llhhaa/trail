@@ -34,6 +34,9 @@ module Trail
 
       @out.puts command.run(@store)
       0
+    rescue Help => e
+      @out.puts e.message
+      0
     rescue Error => e
       @err.puts "trail: #{e.message}"
       1

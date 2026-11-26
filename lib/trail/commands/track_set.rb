@@ -1,7 +1,7 @@
 module Trail
   module Commands
     class TrackSet
-      include Mutation
+      include TrackMutation
 
       USAGE = "track set ID [--name NAME] [--status active|parked|done] [--repo R]... [--plan PATH]..."
 
@@ -18,7 +18,7 @@ module Trail
       end
 
       def initialize(id:, now:, name: nil, status: nil, repos: [], plans: [])
-        @id = id
+        @track_id = id
         @now = now
         @name = name
         @status = status
@@ -26,13 +26,11 @@ module Trail
         @plans = plans
       end
 
-      def call(board)
-        track = board.track!(@id)
+      def apply(track, _time)
         track.name = @name if @name
         track.status = @status if @status
         track.add_repos(@repos)
         track.add_plans(@plans)
-        track.touch(@now.call)
         "#{track.id}: #{track.name} [#{track.status}]"
       end
     end

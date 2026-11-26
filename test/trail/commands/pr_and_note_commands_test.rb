@@ -79,6 +79,12 @@ class TrailNoteTest < TrailTest
     assert_match(/161 characters; the limit is 160/, err)
   end
 
+  def test_note_limit_ignores_surrounding_whitespace
+    trail!("note", "x", "  #{'a' * 160}\n")
+
+    assert_equal "a" * 160, store.read.track!("x").note
+  end
+
   def test_refuses_multiline_and_blank_notes
     assert_equal 1, trail("note", "x", "one\ntwo").first
     assert_equal 1, trail("note", "x", "  ").first

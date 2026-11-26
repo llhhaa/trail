@@ -7,6 +7,7 @@ module Trail
   SCHEMA_VERSION = 1
 
   class Error < StandardError; end
+  class Help < StandardError; end
 
   def self.home
     ENV.fetch('TRAIL_HOME') { File.expand_path('~/handoff') }

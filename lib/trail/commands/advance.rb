@@ -1,7 +1,7 @@
 module Trail
   module Commands
     class Advance
-      include Mutation
+      include TrackMutation
 
       USAGE = "advance TRACK"
 
@@ -15,10 +15,8 @@ module Trail
         @now = now
       end
 
-      def call(board)
-        track = board.track!(@track_id)
+      def apply(track, _time)
         finished, started = track.advance
-        track.touch(@now.call)
         "#{track.id}: #{[finished_text(finished), started_text(started)].compact.join('; ')}"
       end
 

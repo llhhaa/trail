@@ -1,7 +1,7 @@
 module Trail
   module Commands
     class PhaseRm
-      include Mutation
+      include TrackMutation
 
       USAGE = "phase rm TRACK KEY"
 
@@ -17,10 +17,8 @@ module Trail
         @now = now
       end
 
-      def call(board)
-        track = board.track!(@track_id)
+      def apply(track, _time)
         phase = track.remove_phase(@key)
-        track.touch(@now.call)
         "removed phase #{phase.key} (#{phase.title}) from #{track.id}"
       end
     end

@@ -1,7 +1,7 @@
 module Trail
   module Commands
     class PhaseSet
-      include Mutation
+      include TrackMutation
 
       USAGE = "phase set TRACK KEY [--title TITLE] [--status STATUS]"
 
@@ -24,12 +24,10 @@ module Trail
         @status = status
       end
 
-      def call(board)
-        track = board.track!(@track_id)
+      def apply(track, _time)
         phase = track.phase!(@key)
         phase.title = @title if @title
         phase.status = @status if @status
-        track.touch(@now.call)
         "#{track.id} phase #{phase.key}: #{phase.title} [#{phase.status}]"
       end
     end

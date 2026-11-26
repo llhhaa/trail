@@ -1,7 +1,7 @@
 module Trail
   module Commands
     class Note
-      include Mutation
+      include TrackMutation
 
       USAGE = %(note TRACK "TEXT")
 
@@ -17,11 +17,8 @@ module Trail
         @now = now
       end
 
-      def call(board)
-        track = board.track!(@track_id)
-        time = @now.call
+      def apply(track, time)
         track.write_note(@text, time)
-        track.touch(time)
         "#{track.id} note: #{track.note}"
       end
     end

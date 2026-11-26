@@ -10,6 +10,9 @@ module Trail
         parser = OptionParser.new do |opts|
           opts.banner = "usage: trail #{usage}"
           yield opts, options if block_given?
+          # OptionParser's built-in --help and --version print and exit the process themselves.
+          opts.on_tail("-h", "--help") { raise Help, opts.help }
+          opts.base.long.delete("version")
         end
         positionals = parser.parse(argv)
         raise Error, "usage: trail #{usage}" unless arity === positionals.size
@@ -23,6 +26,17 @@ module Trail
     module Mutation
       def run(store)
         store.transaction { |board| call(board) }
+      end
+    end
+
+    # Includers set @track_id and @now, and define apply(track, time) returning the result line.
+    module TrackMutation
+      include Mutation
+
+      def call(board)
+        track = board.track!(@track_id)
+        time = @now.call
+        apply(track, time).tap { track.touch(time) }
       end
     end
   end

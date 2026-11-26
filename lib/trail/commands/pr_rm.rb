@@ -1,7 +1,7 @@
 module Trail
   module Commands
     class PrRm
-      include Mutation
+      include TrackMutation
 
       USAGE = "pr rm TRACK KEY URL"
 
@@ -18,11 +18,9 @@ module Trail
         @now = now
       end
 
-      def call(board)
-        track = board.track!(@track_id)
+      def apply(track, _time)
         phase = track.phase!(@key)
         phase.remove_pr(@pr)
-        track.touch(@now.call)
         "removed #{@pr.label} from #{track.id} phase #{phase.key}"
       end
     end

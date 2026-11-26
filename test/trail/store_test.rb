@@ -38,6 +38,15 @@ class TrailStoreTest < TrailTest
     assert_equal ["first"], backup.fetch("tracks").map { |track| track.fetch("id") }
   end
 
+  def test_unchanged_transaction_keeps_the_backup
+    store.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
+    store.transaction { |board| board.add_track(Trail::Track.new(id: "second", name: "Second")) }
+    store.transaction { |_board| }
+
+    backup = JSON.parse(File.read("#{store.path}.bak"))
+    assert_equal ["first"], backup.fetch("tracks").map { |track| track.fetch("id") }
+  end
+
   def test_failed_transaction_leaves_the_file_untouched
     store.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
     before = File.read(store.path)
@@ -66,6 +75,20 @@ class TrailStoreTest < TrailTest
 
     error = assert_raises(Trail::Error) { store.read }
     assert_match(/not valid JSON/, error.message)
+  end
+
+  def test_refuses_json_missing_a_field
+    File.write(store.path, JSON.generate("schema_version" => 1, "tracks" => [{ "id" => "demo", "status" => "active" }]))
+
+    error = assert_raises(Trail::Error) { store.read }
+    assert_match(/malformed \(key not found: "name"\); restore it from .*trail\.json\.bak/, error.message)
+  end
+
+  def test_refuses_json_with_the_wrong_shape
+    File.write(store.path, JSON.generate([]))
+
+    error = assert_raises(Trail::Error) { store.read }
+    assert_match(/malformed/, error.message)
   end
 
   def test_concurrent_transactions_keep_every_write

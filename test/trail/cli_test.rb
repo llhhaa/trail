@@ -94,6 +94,23 @@ class TrailCLITest < TrailTest
     assert_match(/trail track add ID --name NAME/, out)
   end
 
+  def test_command_help_prints_its_usage_to_out
+    status, out, err = trail("phase", "set", "--help")
+
+    assert_equal 0, status
+    assert_match(/\Ausage: trail phase set TRACK KEY/, out)
+    assert_includes out, "--status STATUS"
+    assert_empty err
+  end
+
+  def test_version_flag_is_an_invalid_option
+    status, out, err = trail("show", "--version")
+
+    assert_equal 1, status
+    assert_empty out
+    assert_match(/invalid option: --version\nusage: trail show/, err)
+  end
+
   def test_refusal_does_not_write
     trail!("track", "add", "a", "--name", "A")
     before = File.read(store.path)

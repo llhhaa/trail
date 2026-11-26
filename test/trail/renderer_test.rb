@@ -107,6 +107,12 @@ class TrailRendererTest < TrailTest
     assert_includes html, 'ResizeObserver'
   end
 
+  def test_keeps_arrived_and_frontier_steady_across_auto_refresh
+    assert_includes html, 'trail:details:'
+    assert_includes html, 'trail:frontier-seed'
+    assert_equal 1, html.scan('Math.random()').size, 'only the frontier seed should be unseeded'
+  end
+
   def test_sprites_are_labelled_for_screen_readers
     assert_includes html, %(role="img" aria-label="Wagon: in progress")
     assert_includes html, %(aria-label="Flag: done")
