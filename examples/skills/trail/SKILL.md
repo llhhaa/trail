@@ -10,6 +10,7 @@ Rules:
 
 - Always call `~/bin/trail` by absolute path. `~/bin` isn't on the agent PATH.
 - Never edit `trail.json` or `trail.html` by hand. If the script refuses (`trail: …` on stderr, exit 1), report the error to the user and don't work around it.
+  - Claude settings deny `Edit(...)` on both files, which also blocks Write. Don't add `Write(...)` deny rules: they never match and warn in every session.
 - Run `~/bin/trail show` first to get track ids and phase keys.
 - Ask the user before adding, removing, or seeding tracks they didn't ask about. Updating phases of work you're doing doesn't need asking.
 - Track id is the plan's slug: the filename without the `YYYY-MM-` date and `-plan.md` (`2026-11-billing-api-plan.md` → `billing-api`). `--name` is a short display name ("Billing API").
