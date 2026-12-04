@@ -4,7 +4,7 @@ module Trail
 
     ASSETS = File.expand_path('assets', __dir__)
     STYLES = File.read(File.join(ASSETS, 'trail.css')).freeze
-    SCRIPTS = %w[relative_time.js trail_rows.js frontier.js remembered_details.js toc.js].map do |name|
+    SCRIPTS = %w[auto_refresh.js relative_time.js trail_rows.js frontier.js remembered_details.js toc.js].map do |name|
       File.read(File.join(ASSETS, name))
     end.join.freeze
     FONTS = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap'.freeze
@@ -17,7 +17,7 @@ module Trail
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
-          <meta http-equiv="refresh" content="30">
+          <noscript><meta http-equiv="refresh" content="30"></noscript>
           <title>Trail</title>
           <link rel="icon" type="image/svg+xml" href="#{Sprites::OX.to_data_uri}">
           <link rel="preconnect" href="https://fonts.googleapis.com">

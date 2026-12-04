@@ -15,7 +15,8 @@ class TrailRendererTest < TrailTest
 
   def test_includes_track_name_and_auto_refresh
     assert_includes html, '<h3>Billing API</h3>'
-    assert_includes html, %(<meta http-equiv="refresh" content="30">)
+    assert_includes html, %(<noscript><meta http-equiv="refresh" content="30"></noscript>)
+    assert_includes html, 'location.reload()'
   end
 
   def test_ox_favicon
@@ -110,6 +111,7 @@ class TrailRendererTest < TrailTest
   def test_keeps_arrived_and_frontier_steady_across_auto_refresh
     assert_includes html, 'trail:details:'
     assert_includes html, 'trail:frontier-seed'
+    assert_equal 2, html.scan('"trail:auto-refresh"').size, 'auto-refresh should signal the frontier to keep its seed'
     assert_equal 1, html.scan('Math.random()').size, 'only the frontier seed should be unseeded'
   end
 
