@@ -63,6 +63,37 @@ class TrailStoreTest < TrailTest
     assert_includes File.read(store.html_path), "First"
   end
 
+  def test_transaction_publishes_html_to_the_deploy_path
+    FileUtils.mkdir_p(File.join(@home, "webroot"))
+    deploy = Trail::Store.new(home: @home, deploy_path: File.join(@home, "webroot", "trail.html"))
+
+    deploy.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
+
+    assert_includes File.read(File.join(@home, "webroot", "trail.html")), "First"
+  end
+
+  def test_render_publishes_html_to_the_deploy_path
+    FileUtils.mkdir_p(File.join(@home, "webroot"))
+    deploy = Trail::Store.new(home: @home, deploy_path: File.join(@home, "webroot", "trail.html"))
+    deploy.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
+    File.delete(File.join(@home, "webroot", "trail.html"))
+
+    deploy.render
+
+    assert_includes File.read(File.join(@home, "webroot", "trail.html")), "First"
+  end
+
+  def test_failed_publish_keeps_the_board_write
+    deploy = Trail::Store.new(home: @home, deploy_path: File.join(@home, "nowhere", "trail.html"))
+
+    error = assert_raises(Trail::Error) do
+      deploy.transaction { |board| board.add_track(Trail::Track.new(id: "first", name: "First")) }
+    end
+    assert_match(/TRAIL_DEPLOY directory does not exist/, error.message)
+    # The board is the source of truth — a publish failure must not roll it back.
+    assert_equal "First", deploy.read.track!("first").name
+  end
+
   def test_refuses_unknown_schema_version
     File.write(store.path, JSON.generate("schema_version" => 99, "tracks" => []))
 

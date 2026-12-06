@@ -6,6 +6,8 @@ harnesses: [claude, opencode]
 
 The trail board (`~/handoff/trail.json`, rendered to `~/handoff/trail.html`) records where each workstream stands. Plans in `~/handoff` stay the human-readable record; the board only records position. Change it with `~/bin/trail`.
 
+On a home server the board is also PUBLISHED: every write copies the rendered `trail.html` to `$TRAIL_DEPLOY` — the homepage webroot, served at `http://example.test/trail.html` through every homepage door (`TRAIL_DEPLOY` lives in the box's `~/.zshenv`; unset on other machines, whose boards stay local files). Machines keep SEPARATE boards by design (the user, 2026-12-06: macos ≈ work, a home server ≈ personal) — never assume the hosted copy reflects another machine's writes, and don't add cross-machine sync. `~/bin/trail render` republishes on demand.
+
 Rules:
 
 - Always call `~/bin/trail` by absolute path. `~/bin` isn't on the agent PATH.

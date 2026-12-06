@@ -2,9 +2,10 @@ module Trail
   class Store
     attr_reader :home
 
-    def initialize(home: Trail.home, renderer: Renderer.new)
+    def initialize(home: Trail.home, renderer: Renderer.new, deploy_path: Trail.deploy_path)
       @home = home
       @renderer = renderer
+      @deploy_path = deploy_path
     end
 
     def path
@@ -44,6 +45,15 @@ module Trail
 
     attr_reader :renderer
 
+    def deploy(html)
+      return unless @deploy_path
+
+      dir = File.dirname(@deploy_path)
+      raise Error, "TRAIL_DEPLOY directory does not exist: #{dir}" unless File.directory?(dir)
+
+      atomic_write(@deploy_path, html)
+    end
+
     def backup_path
       "#{path}.bak"
     end
@@ -67,7 +77,9 @@ module Trail
     end
 
     def write_html(board)
-      atomic_write(html_path, renderer.call(board))
+      html = renderer.call(board)
+      atomic_write(html_path, html)
+      deploy(html)
     end
 
     def atomic_write(target, content)

@@ -1,5 +1,8 @@
 #!/usr/bin/env ruby
 # Tracks workstream progress in ~/handoff/trail.json and renders ~/handoff/trail.html.
+# With TRAIL_DEPLOY set (a home server: ~/.zshenv points it at the homepage webroot)
+# every write also publishes the rendered board there — served at
+# http://example.test/trail.html through every homepage door.
 
 $LOAD_PATH.unshift File.expand_path("../lib", File.dirname(File.realpath(__FILE__)))
 require "trail"

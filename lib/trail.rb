@@ -12,6 +12,13 @@ module Trail
   def self.home
     ENV.fetch('TRAIL_HOME') { File.expand_path('~/handoff') }
   end
+
+  # Where the rendered board is additionally published on machines that serve
+  # it (a home server: the homepage webroot -> http://example.test/trail.html).
+  # Unset everywhere else — the board stays a local file.
+  def self.deploy_path
+    ENV['TRAIL_DEPLOY']
+  end
 end
 
 require_relative 'trail/fields'
