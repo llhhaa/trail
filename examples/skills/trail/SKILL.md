@@ -1,21 +1,19 @@
 ---
 name: trail
 description: Record workstream progress on the trail board with ~/bin/trail. Use when a plan is written, a phase starts or finishes, a PR is opened for tracked work, work is blocked or parked, a handoff is written for a tracked plan, or the user asks to update or check the trail.
-harnesses: [claude, opencode]
 ---
 
-The trail board (`~/handoff/trail.json`, rendered to `~/handoff/trail.html`) records where each workstream stands. Plans in `~/handoff` stay the human-readable record; the board only records position. Change it with `~/bin/trail`.
+The trail board (`trail.json` in `$TRAIL_HOME`, default `~/handoff`, rendered next to it as `trail.html`) records where each workstream stands. Plan documents stay the human-readable record; the board only records position. Change it with `~/bin/trail`.
 
-On a home server the board is also PUBLISHED: every write copies the rendered `trail.html` to `$TRAIL_DEPLOY` — the homepage webroot, served at `http://example.test/trail.html` through every homepage door (`TRAIL_DEPLOY` lives in the box's `~/.zshenv`; unset on other machines, whose boards stay local files). Machines keep SEPARATE boards by design (the user, 2026-12-06: macos ≈ work, a home server ≈ personal) — never assume the hosted copy reflects another machine's writes, and don't add cross-machine sync. `~/bin/trail render` republishes on demand.
+If `TRAIL_DEPLOY` is set, every write also copies the rendered `trail.html` to that path, and `~/bin/trail render` republishes on demand. Each machine keeps its own board; don't assume another machine's writes show up.
 
 Rules:
 
-- Always call `~/bin/trail` by absolute path. `~/bin` isn't on the agent PATH.
+- Always call `~/bin/trail` by absolute path. `~/bin` may not be on the agent PATH.
 - Never edit `trail.json` or `trail.html` by hand. If the script refuses (`trail: …` on stderr, exit 1), report the error to the user and don't work around it.
-  - Claude settings deny `Edit(...)` on both files, which also blocks Write. Don't add `Write(...)` deny rules: they never match and warn in every session.
 - Run `~/bin/trail show` first to get track ids and phase keys.
 - Ask the user before adding, removing, or seeding tracks they didn't ask about. Updating phases of work you're doing doesn't need asking.
-- Track id is the plan's slug: the filename without the `YYYY-MM-` date and `-plan.md` (`2026-11-billing-api-plan.md` → `billing-api`). `--name` is a short display name ("Billing API").
+- Track id is a lowercase slug, usually taken from the plan's filename (`billing-api-plan.md` → `billing-api`). `--name` is a short display name ("Billing API").
 - `--repo` is the main repo's directory name, never a worktree's. Run `git rev-parse --path-format=absolute --git-common-dir` on its own and take the name of the directory containing the returned `.git`.
 
 ```
