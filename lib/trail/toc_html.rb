@@ -12,7 +12,7 @@ module Trail
       <<~HTML.chomp
         <nav class="toc" aria-label="Tracks">
           <h2>Tracks</h2>
-        #{[group_html('active'), group_html('parked'), arrived_html].compact.join("\n")}
+        #{[*route_lists_html, parked_html, arrived_html].compact.join("\n")}
         </nav>
       HTML
     end
@@ -21,13 +21,21 @@ module Trail
 
     attr_reader :by_status
 
-    def group_html(status)
-      tracks = by_status[status]
+    def route_lists_html
+      by_route = by_status.fetch('active', []).group_by(&:route)
+      Track::ROUTES.map { |route| list_html(Renderer::ROUTE_HEADINGS.fetch(route), route, by_route[route]) }
+    end
+
+    def parked_html
+      list_html(Renderer::GROUP_HEADINGS.fetch('parked'), 'parked', by_status['parked'])
+    end
+
+    def list_html(label, modifier, tracks)
       return unless tracks
 
       <<~HTML.chomp
-        <p class="toc-group">#{h(Renderer::GROUP_HEADINGS.fetch(status))}</p>
-          <ol class="toc-tracks toc-tracks--#{h(status)}">
+        <p class="toc-group">#{h(label)}</p>
+          <ol class="toc-tracks toc-tracks--#{h(modifier)}">
         #{tracks.map { |track| link_html(track) }.join("\n")}
           </ol>
       HTML

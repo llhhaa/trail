@@ -9,6 +9,7 @@ module Trail
     end.join.freeze
     FONTS = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap'.freeze
     GROUP_HEADINGS = { 'active' => 'On the trail', 'parked' => 'Camped', 'done' => 'Arrived' }.freeze
+    ROUTE_HEADINGS = { 'main' => 'Main roads', 'cutoff' => 'Passes & cutoffs' }.freeze
 
     def call(board)
       <<~HTML
@@ -46,10 +47,33 @@ module Trail
 
       by_status = tracks.group_by(&:status)
       [
-        group_html('active', by_status['active']),
+        on_the_trail_html(by_status['active']),
         group_html('parked', by_status['parked']),
         arrived_html(by_status['done'])
       ].compact.join("\n")
+    end
+
+    def on_the_trail_html(tracks)
+      return unless tracks
+
+      by_route = tracks.group_by(&:route)
+      <<~HTML.chomp
+        <section class="group">
+          <h2>#{h(GROUP_HEADINGS.fetch('active'))}</h2>
+        #{Track::ROUTES.filter_map { |route| route_html(route, by_route[route]) }.join("\n")}
+        </section>
+      HTML
+    end
+
+    def route_html(route, tracks)
+      return unless tracks
+
+      <<~HTML.chomp
+        <section class="route route--#{h(route)}">
+          <h3>#{h(ROUTE_HEADINGS.fetch(route))}</h3>
+        #{tracks.map { |track| TrackHtml.new(track, heading: 'h4') }.join("\n")}
+        </section>
+      HTML
     end
 
     def group_html(status, tracks)

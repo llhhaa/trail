@@ -1,10 +1,11 @@
 module Trail
   class Track
     STATUSES = %w[active parked done].freeze
+    ROUTES = %w[main cutoff].freeze
     ID_FORMAT = /\A[a-z0-9][a-z0-9-]*\z/
     NOTE_LIMIT = 160
 
-    attr_reader :id, :name, :status, :repos, :plans, :note, :note_at, :updated_at, :phases
+    attr_reader :id, :name, :status, :route, :repos, :plans, :note, :note_at, :updated_at, :phases
 
     def self.from_h(hash)
       Fields.record(hash, 'track')
@@ -12,6 +13,7 @@ module Trail
         id: hash.fetch('id'),
         name: hash.fetch('name'),
         status: hash.fetch('status'),
+        route: hash.fetch('route', 'main'),
         repos: Fields.list(hash.fetch('repos', []), 'repos'),
         plans: Fields.list(hash.fetch('plans', []), 'plans'),
         note: hash['note'],
@@ -21,8 +23,8 @@ module Trail
       )
     end
 
-    def initialize(id:, name:, status: 'active', repos: [], plans: [], note: nil, note_at: nil, updated_at: nil,
-                   phases: [])
+    def initialize(id:, name:, status: 'active', route: 'main', repos: [], plans: [], note: nil,
+                   note_at: nil, updated_at: nil, phases: [])
       unless ID_FORMAT.match?(id.to_s)
         raise Error,
               "track id #{id.inspect} must be a lowercase slug, e.g. billing-api"
@@ -37,6 +39,7 @@ module Trail
       @phases = phases
       self.name = name
       self.status = status
+      self.route = route
     end
 
     def name=(value)
@@ -52,6 +55,20 @@ module Trail
       end
 
       @status = value
+    end
+
+    def route=(value)
+      raise Error, "unknown track route #{value.inspect} (expected #{ROUTES.join(', ')})" unless ROUTES.include?(value)
+
+      @route = value
+    end
+
+    def cutoff?
+      route == 'cutoff'
+    end
+
+    def status_label
+      cutoff? ? "#{status}, #{route}" : status
     end
 
     def add_repos(new_repos)
@@ -116,6 +133,7 @@ module Trail
         'id' => id,
         'name' => name,
         'status' => status,
+        'route' => route,
         'repos' => repos,
         'plans' => plans,
         'note' => note,

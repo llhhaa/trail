@@ -2,15 +2,16 @@ module Trail
   class TrackHtml
     include Html
 
-    def initialize(track)
+    def initialize(track, heading: 'h3')
       @track = track
+      @heading = heading
     end
 
     def to_s
       <<~HTML.chomp
         <section class="track track--#{h(track.status)}" id="track-#{h(track.id)}">
           <header class="track-head">
-            <h3>#{h(track.name)}</h3>#{progress_html}
+            <#{heading}>#{h(track.name)}</#{heading}>#{progress_html}
             <p class="updated">Updated #{relative_time(track.updated_at)}</p>
           </header>
         #{note_html}
@@ -23,7 +24,7 @@ module Trail
 
     private
 
-    attr_reader :track
+    attr_reader :track, :heading
 
     def progress_html
       return '' if track.planned_phases.empty?

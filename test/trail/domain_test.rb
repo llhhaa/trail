@@ -35,6 +35,25 @@ class TrailDomainTest < TrailTest
     assert_equal "2026-11-20T10:00:00-06:00", track.updated_at
   end
 
+  def test_track_route_defaults_to_main_including_older_records
+    track = Trail::Track.new(id: "a", name: "A")
+
+    assert_equal "main", track.route
+    assert_equal "main", Trail::Track.from_h(track.to_h.except("route")).route
+  end
+
+  def test_track_route_round_trips_and_labels_cutoffs
+    track = Trail::Track.from_h(Trail::Track.new(id: "a", name: "A", route: "cutoff").to_h)
+
+    assert_predicate track, :cutoff?
+    assert_equal "active, cutoff", track.status_label
+  end
+
+  def test_track_refuses_bad_route
+    error = assert_raises(Trail::Error) { Trail::Track.new(id: "a", name: "A", route: "detour") }
+    assert_match(/expected main, cutoff/, error.message)
+  end
+
   def test_phase_refuses_bad_status
     error = assert_raises(Trail::Error) { Trail::Phase.new(key: "1", title: "One", status: "wip") }
     assert_match(/todo, active, blocked, done, skipped/, error.message)

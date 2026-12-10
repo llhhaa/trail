@@ -9,6 +9,12 @@ class TrailTrackAddTest < TrailTest
     assert_equal [plan], store.read.track!("x").plans
   end
 
+  def test_adds_track_on_a_route
+    trail!("track", "add", "x", "--name", "X", "--route", "cutoff")
+
+    assert_equal "x: X [active, cutoff] updated 2026-11-20\n", trail!("show", "x")
+  end
+
   def test_refuses_missing_plan_without_writing
     status, _out, err = trail("track", "add", "x", "--name", "X", "--plan", File.join(@home, "nope.md"))
 
@@ -35,6 +41,26 @@ class TrailTrackSetTest < TrailTest
     track = store.read.track!("x")
     assert_equal %w[widgets widgets-docs], track.repos
     assert_equal [plan], track.plans
+  end
+
+  def test_moves_track_between_routes
+    assert_equal "x: X [active, cutoff]\n", trail!("track", "set", "x", "--route", "cutoff")
+    assert_equal "x: X [active]\n", trail!("track", "set", "x", "--route", "main")
+  end
+
+  def test_route_only_change_keeps_updated_at
+    later = -> { NOW + 86_400 }
+    store.transaction { |board| board.track!("x").touch(NOW) }
+    Trail::Commands::TrackSet.new(id: "x", now: later, route: "cutoff").run(store)
+
+    assert_equal NOW.iso8601, store.read.track!("x").updated_at
+  end
+
+  def test_refuses_bad_route
+    status, _out, err = trail("track", "set", "x", "--route", "detour")
+
+    assert_equal 1, status
+    assert_match(/unknown track route "detour"/, err)
   end
 
   def test_refuses_bad_status

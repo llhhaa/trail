@@ -79,7 +79,7 @@ body::after {
 .prop--riders .sprite:nth-child(even) { margin-bottom: var(--pixel); }
 .prop--flipped { transform: scaleX(-1); }
 
-h1, h2, h3, .phase-key, summary {
+h1, h2, h3, h4, .phase-key, summary {
   font-family: var(--heading);
   font-weight: normal;
   line-height: 1.5;
@@ -87,7 +87,9 @@ h1, h2, h3, .phase-key, summary {
 
 h1 { font-size: 1.25rem; margin: 0 0 2.5rem; }
 h2, summary { font-size: 0.75rem; color: var(--dust); margin: 0 0 1.25rem; }
-h3 { font-size: 0.875rem; margin: 0; }
+h3, h4 { font-size: 0.875rem; margin: 0; }
+.route > h3 { font-size: 0.625rem; color: var(--lantern); margin: 0 var(--pixel) 1rem; }
+.route + .route { margin-top: 1rem; }
 
 a { color: var(--lantern); text-underline-offset: 3px; }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--lantern); outline-offset: 3px; }

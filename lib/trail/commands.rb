@@ -36,7 +36,11 @@ module Trail
       def call(board)
         track = board.track!(@track_id)
         time = @now.call
-        apply(track, time).tap { track.touch(time) }
+        apply(track, time).tap { track.touch(time) if touches? }
+      end
+
+      def touches?
+        true
       end
     end
   end

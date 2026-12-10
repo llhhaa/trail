@@ -14,7 +14,7 @@ class TrailRendererTest < TrailTest
   end
 
   def test_includes_track_name_and_auto_refresh
-    assert_includes html, '<h3>Billing API</h3>'
+    assert_includes html, '<h4>Billing API</h4>'
     assert_includes html, %(<noscript><meta http-equiv="refresh" content="30"></noscript>)
     assert_includes html, 'location.reload()'
   end
@@ -170,6 +170,34 @@ class TrailRendererTest < TrailTest
     assert_equal %w[#track-active-one #track-parked-one #arrived], toc.scan(/href="([^"]+)"/).flatten
     assert_includes toc, 'Arrived (1)'
     assert_includes toc, '<ol class="toc-tracks toc-tracks--parked">'
+  end
+
+  def route_tracks
+    [
+      Trail::Track.new(id: 'cutoff-one', name: 'Cutoff One', route: 'cutoff'),
+      Trail::Track.new(id: 'parked-cutoff', name: 'Parked Cutoff', status: 'parked', route: 'cutoff'),
+      Trail::Track.new(id: 'main-one', name: 'Main One')
+    ]
+  end
+
+  def test_splits_on_the_trail_into_main_roads_then_passes_and_cutoffs
+    out = Trail::Renderer.new.call(Trail::Board.new(tracks: route_tracks))
+
+    assert_equal %w[main-one cutoff-one parked-cutoff], out.scan(/id="track-([^"]+)"/).flatten
+    assert_match(%r{<h2>On the trail</h2>\s*<section class="route route--main">\s*<h3>Main roads</h3>}, out)
+    assert_match(%r{<section class="route route--cutoff">\s*<h3>Passes &amp; cutoffs</h3>\s*<section[^>]*id="track-cutoff-one"}, out)
+    assert_match(%r{<h2>Camped</h2>\s*<section class="track track--parked" id="track-parked-cutoff">\s*<header class="track-head">\s*<h3>}, out)
+  end
+
+  def test_omits_empty_route
+    refute_includes html, 'Passes &amp; cutoffs'
+  end
+
+  def test_toc_lists_active_tracks_under_their_routes
+    toc = Trail::Renderer.new.call(Trail::Board.new(tracks: route_tracks))[%r{<nav class="toc".*?</nav>}m]
+
+    assert_equal ['Main roads', 'Passes &amp; cutoffs', 'Camped'], toc.scan(%r{<p class="toc-group">([^<]+)</p>}).flatten
+    assert_equal %w[#track-main-one #track-cutoff-one #track-parked-cutoff], toc.scan(/href="([^"]+)"/).flatten
   end
 
   def test_toc_shows_progress_and_includes_its_script
