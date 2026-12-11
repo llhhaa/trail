@@ -3,7 +3,7 @@ module Trail
     class TrackSet
       include TrackMutation
 
-      USAGE = "track set ID [--name NAME] [--status active|parked|done] [--route main|cutoff] [--repo R]... [--plan PATH]..."
+      USAGE = "track set ID [--name NAME] [--status active|parked|done] [--route main|side] [--repo R]... [--plan PATH]..."
 
       def self.build(argv, context)
         positionals, options = Arguments.parse(argv, USAGE, arity: 1) do |opts, parsed|

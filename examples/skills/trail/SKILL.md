@@ -17,8 +17,8 @@ Rules:
 - `--repo` is the main repo's directory name, never a worktree's. Run `git rev-parse --path-format=absolute --git-common-dir` on its own and take the name of the directory containing the returned `.git`.
 
 ```
-~/bin/trail track add ID --name NAME [--route main|cutoff] [--repo R]... [--plan PATH]...
-~/bin/trail track set ID [--name NAME] [--status active|parked|done] [--route main|cutoff] [--repo R]... [--plan PATH]...
+~/bin/trail track add ID --name NAME [--route main|side] [--repo R]... [--plan PATH]...
+~/bin/trail track set ID [--name NAME] [--status active|parked|done] [--route main|side] [--repo R]... [--plan PATH]...
 ~/bin/trail track rm ID
 ~/bin/trail phase add TRACK KEY --title TITLE [--after KEY] [--status STATUS]
 ~/bin/trail phase set TRACK KEY [--title TITLE] [--status STATUS]
@@ -32,7 +32,7 @@ Rules:
 ```
 
 - Phase statuses: `todo`, `active`, `blocked`, `done`, `skipped`. Track statuses: `active`, `parked`, `done`.
-- Track routes split "On the trail" into "Main roads" (`main`, the default) and "Passes & cutoffs" (`cutoff`). When adding a track, ask the user which route it takes unless they said.
+- Track routes split "On the trail" into "Main roads" (`main`, the default) and "Passes & cutoffs" (`side`). When adding a track, ask the user which route it takes unless they said.
 - Phase keys come from the plan as written (`1`, `8a`, `A2`, `0`). A plan without phases gets one phase keyed `1`.
 - `track set --repo/--plan` append; they don't replace. Plan paths must exist.
 - `advance` marks every active phase done and makes the first `todo` phase active.

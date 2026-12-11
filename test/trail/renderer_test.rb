@@ -174,19 +174,19 @@ class TrailRendererTest < TrailTest
 
   def route_tracks
     [
-      Trail::Track.new(id: 'cutoff-one', name: 'Cutoff One', route: 'cutoff'),
-      Trail::Track.new(id: 'parked-cutoff', name: 'Parked Cutoff', status: 'parked', route: 'cutoff'),
+      Trail::Track.new(id: 'side-one', name: 'Side One', route: 'side'),
+      Trail::Track.new(id: 'parked-side', name: 'Parked Side', status: 'parked', route: 'side'),
       Trail::Track.new(id: 'main-one', name: 'Main One')
     ]
   end
 
-  def test_splits_on_the_trail_into_main_roads_then_passes_and_cutoffs
+  def test_splits_on_the_trail_into_main_then_side_routes
     out = Trail::Renderer.new.call(Trail::Board.new(tracks: route_tracks))
 
-    assert_equal %w[main-one cutoff-one parked-cutoff], out.scan(/id="track-([^"]+)"/).flatten
+    assert_equal %w[main-one side-one parked-side], out.scan(/id="track-([^"]+)"/).flatten
     assert_match(%r{<h2>On the trail</h2>\s*<section class="route route--main">\s*<h3>Main roads</h3>}, out)
-    assert_match(%r{<section class="route route--cutoff">\s*<h3>Passes &amp; cutoffs</h3>\s*<section[^>]*id="track-cutoff-one"}, out)
-    assert_match(%r{<h2>Camped</h2>\s*<section class="track track--parked" id="track-parked-cutoff">\s*<header class="track-head">\s*<h3>}, out)
+    assert_match(%r{<section class="route route--side">\s*<h3>Passes &amp; cutoffs</h3>\s*<section[^>]*id="track-side-one"}, out)
+    assert_match(%r{<h2>Camped</h2>\s*<section class="track track--parked" id="track-parked-side">\s*<header class="track-head">\s*<h3>}, out)
   end
 
   def test_omits_empty_route
@@ -197,7 +197,7 @@ class TrailRendererTest < TrailTest
     toc = Trail::Renderer.new.call(Trail::Board.new(tracks: route_tracks))[%r{<nav class="toc".*?</nav>}m]
 
     assert_equal ['Main roads', 'Passes &amp; cutoffs', 'Camped'], toc.scan(%r{<p class="toc-group">([^<]+)</p>}).flatten
-    assert_equal %w[#track-main-one #track-cutoff-one #track-parked-cutoff], toc.scan(/href="([^"]+)"/).flatten
+    assert_equal %w[#track-main-one #track-side-one #track-parked-side], toc.scan(/href="([^"]+)"/).flatten
   end
 
   def test_toc_shows_progress_and_includes_its_script

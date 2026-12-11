@@ -3,7 +3,7 @@ module Trail
     class TrackAdd
       include Mutation
 
-      USAGE = "track add ID --name NAME [--route main|cutoff] [--repo R]... [--plan PATH]..."
+      USAGE = "track add ID --name NAME [--route main|side] [--repo R]... [--plan PATH]..."
 
       def self.build(argv, context)
         positionals, options = Arguments.parse(argv, USAGE, arity: 1) do |opts, parsed|

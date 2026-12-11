@@ -42,16 +42,29 @@ class TrailDomainTest < TrailTest
     assert_equal "main", Trail::Track.from_h(track.to_h.except("route")).route
   end
 
-  def test_track_route_round_trips_and_labels_cutoffs
-    track = Trail::Track.from_h(Trail::Track.new(id: "a", name: "A", route: "cutoff").to_h)
+  def test_track_route_round_trips_and_labels_side_routes
+    track = Trail::Track.from_h(Trail::Track.new(id: "a", name: "A", route: "side").to_h)
 
-    assert_predicate track, :cutoff?
-    assert_equal "active, cutoff", track.status_label
+    assert_predicate track, :side?
+    assert_equal "active, side", track.status_label
+  end
+
+  def test_track_loads_legacy_cutoff_route_as_side
+    hash = Trail::Track.new(id: "a", name: "A").to_h.merge("route" => "cutoff")
+    track = Trail::Track.from_h(hash)
+
+    assert_equal "side", track.route
+    assert_equal "side", track.to_h["route"]
+  end
+
+  def test_track_refuses_cutoff_route_by_name
+    error = assert_raises(Trail::Error) { Trail::Track.new(id: "a", name: "A", route: "cutoff") }
+    assert_match(/track route "cutoff" is now "side"/, error.message)
   end
 
   def test_track_refuses_bad_route
     error = assert_raises(Trail::Error) { Trail::Track.new(id: "a", name: "A", route: "detour") }
-    assert_match(/expected main, cutoff/, error.message)
+    assert_match(/expected main, side/, error.message)
   end
 
   def test_phase_refuses_bad_status

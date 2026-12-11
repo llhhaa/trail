@@ -37,7 +37,7 @@ trail open                         # render and open the board
 Run `trail help` for every command.
 
 - Phase statuses: `todo`, `active`, `blocked`, `done`, `skipped`.
-- Track statuses: `active`, `parked`, `done`. Routes: `main` (default) or `cutoff`.
+- Track statuses: `active`, `parked`, `done`. Routes: `main` (default) or `side`. Boards that still store the old `cutoff` route load as `side`.
 - Errors go to stderr as `trail: …` with exit status 1. Agents should report them rather than work around them.
 
 ## Storage

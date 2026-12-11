@@ -1,7 +1,8 @@
 module Trail
   class Track
     STATUSES = %w[active parked done].freeze
-    ROUTES = %w[main cutoff].freeze
+    ROUTES = %w[main side].freeze
+    RENAMED_ROUTES = { 'cutoff' => 'side' }.freeze
     ID_FORMAT = /\A[a-z0-9][a-z0-9-]*\z/
     NOTE_LIMIT = 160
 
@@ -9,11 +10,12 @@ module Trail
 
     def self.from_h(hash)
       Fields.record(hash, 'track')
+      route = hash.fetch('route', 'main')
       new(
         id: hash.fetch('id'),
         name: hash.fetch('name'),
         status: hash.fetch('status'),
-        route: hash.fetch('route', 'main'),
+        route: RENAMED_ROUTES.fetch(route, route),
         repos: Fields.list(hash.fetch('repos', []), 'repos'),
         plans: Fields.list(hash.fetch('plans', []), 'plans'),
         note: hash['note'],
@@ -58,17 +60,18 @@ module Trail
     end
 
     def route=(value)
+      raise Error, "track route #{value.inspect} is now #{RENAMED_ROUTES[value].inspect}" if RENAMED_ROUTES.key?(value)
       raise Error, "unknown track route #{value.inspect} (expected #{ROUTES.join(', ')})" unless ROUTES.include?(value)
 
       @route = value
     end
 
-    def cutoff?
-      route == 'cutoff'
+    def side?
+      route == 'side'
     end
 
     def status_label
-      cutoff? ? "#{status}, #{route}" : status
+      side? ? "#{status}, #{route}" : status
     end
 
     def add_repos(new_repos)

@@ -9,7 +9,7 @@ module Trail
     end.join.freeze
     FONTS = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap'.freeze
     GROUP_HEADINGS = { 'active' => 'On the trail', 'parked' => 'Camped', 'done' => 'Arrived' }.freeze
-    ROUTE_HEADINGS = { 'main' => 'Main roads', 'cutoff' => 'Passes & cutoffs' }.freeze
+    ROUTE_HEADINGS = { 'main' => 'Main roads', 'side' => 'Passes & cutoffs' }.freeze
 
     def call(board)
       <<~HTML
