@@ -5,7 +5,7 @@ html { scroll-behavior: smooth; }
 [data-theme="pioneer"] .say--guide,
 :is([data-theme="night"], [data-theme="paper"]) .say--pioneer { display: none; }
 
-[data-theme="pioneer"] .sprite[data-skin="guide"],
+[data-theme="pioneer"] :is(.sprite, .facade, .sprig)[data-skin="guide"],
 :is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; }
 
 .masthead {

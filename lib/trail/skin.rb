@@ -1,14 +1,17 @@
 module Trail
-  # One look for the board. A skin owns the themes it serves, its fonts, CSS, decoration, scripts and sprites.
+  # One look for the board. A skin owns the themes it serves, its fonts, CSS, scripts, sprites and decorations.
   class Skin
-    attr_reader :name, :themes, :fonts, :css, :decoration_html, :scripts, :camp_sprite
+    attr_reader :name, :themes, :fonts, :css, :decoration_html, :masthead_html, :empty_html, :scripts, :camp_sprite
 
-    def initialize(name:, themes:, fonts:, css:, decoration_html: '', scripts: '', sprites: {}, camp_sprite: nil)
+    def initialize(name:, themes:, fonts:, css:, decoration_html: '', masthead_html: '', empty_html: '',
+                   scripts: '', sprites: {}, camp_sprite: nil)
       @name = name
       @themes = themes.freeze
       @fonts = fonts.freeze
       @css = css
       @decoration_html = decoration_html
+      @masthead_html = masthead_html
+      @empty_html = empty_html
       @scripts = scripts
       @sprites = sprites.freeze
       @camp_sprite = camp_sprite
@@ -34,6 +37,8 @@ module Trail
       themes: %w[night paper],
       fonts: %w[Anton IBM+Plex+Mono:wght@400;600 IBM+Plex+Sans:wght@400;600],
       css: Assets.read('guide.css'),
+      masthead_html: Facade::SVG,
+      empty_html: Assets.read('sprig.svg'),
       sprites: { 'active' => Sprites::LANTERN_LIT },
       camp_sprite: Sprites::LANTERN_UNLIT
     )

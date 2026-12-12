@@ -69,12 +69,23 @@
   .frontier, .sprite-slot:not(:has([data-skin="guide"])) { display: none; }
 
   .masthead {
-    justify-content: space-between;
+    display: grid;
+    grid-template: "title facade toggle" auto / auto minmax(0, 1fr) auto;
     align-items: end;
+    column-gap: calc(3 * var(--u));
     margin-bottom: calc(5 * var(--u));
-    padding-bottom: calc(2 * var(--u));
     border-bottom: var(--frame);
   }
+  .masthead-title { grid-area: title; }
+  .masthead > :is(.masthead-title, .theme-toggle) { margin-bottom: calc(2 * var(--u)); }
+
+  .facade { grid-area: facade; display: block; width: 100%; height: calc(8 * var(--u)); }
+  .facade-wall { fill: var(--unlit); }
+  :is(.facade-roof, .facade-chimney, .facade-cornice) { fill: var(--rule); }
+  &[data-theme="paper"] .facade-roof { fill: url(#facade-hatch); stroke: var(--rule); stroke-width: 1; }
+  .facade-hatch { fill: var(--rule); }
+  .facade-window { fill: var(--ground); }
+  .facade-window--lit { fill: var(--lantern); }
   .masthead h1 {
     font: 400 clamp(2.5rem, 8vw, 4.5rem)/0.95 var(--font-loud);
     letter-spacing: 0.02em;
@@ -82,7 +93,7 @@
   }
   .signature { margin-top: var(--u); color: var(--muted); }
 
-  .theme-toggle { gap: var(--u); }
+  .theme-toggle { grid-area: toggle; gap: var(--u); }
   .theme-toggle button {
     padding: 0 calc(2 * var(--u));
     border: var(--frame);
@@ -207,7 +218,12 @@
   .group--arrived > summary { padding: var(--u) 0; color: var(--muted); cursor: pointer; }
   .group--arrived[open] > summary { margin-bottom: calc(5 * var(--u)); }
 
+  .empty-board { display: flex; align-items: center; gap: calc(3 * var(--u)); }
   .empty .say--guide { display: block; font-weight: 600; }
+  .sprig { flex: none; fill: none; stroke: var(--muted); stroke-width: 2; }
+  .sprig-leaf { fill: url(#sprig-hatch); }
+  .sprig-hatch { fill: var(--muted); stroke: none; }
+  .sprig-trail { stroke-dasharray: 6 4; }
 
   .toc { display: none; }
   .toc h2 { margin-bottom: calc(2 * var(--u)); }
@@ -250,6 +266,7 @@
   }
 
   @media (max-width: 40rem) {
+    .masthead { grid-template: "title" auto "toggle" auto "facade" auto / minmax(0, 1fr); }
     .track { padding: calc(4 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)); }
     .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .landmark {

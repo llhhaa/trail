@@ -217,9 +217,24 @@ class TrailRendererTest < TrailTest
     assert_includes camp, %(aria-label="Lantern: resume here")
   end
 
-  def test_css_shows_only_the_active_skins_sprites
+  def test_css_shows_only_the_active_skins_art
     assert_includes html,
-                    %([data-theme="pioneer"] .sprite[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
+                    %([data-theme="pioneer"] :is(.sprite, .facade, .sprig)[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
+  end
+
+  def test_masthead_carries_the_facade_once_between_title_and_toggle
+    masthead = html[%r{<header class="masthead">.*?</header>}m]
+
+    assert_equal 1, html.scan(%(<svg class="facade")).size
+    assert_match(%r{</div>\s*<svg class="facade" data-skin="guide".*</svg>\s*<div class="theme-toggle"}m, masthead)
+  end
+
+  def test_empty_board_shows_the_guide_sprig_beside_its_line
+    board = Trail::Renderer.new.call(Trail::Board.new)[%r{<div class="empty-board">.*?</p>\s*</div>}m]
+
+    assert_match(%r{\A<div class="empty-board"><svg class="sprig" data-skin="guide"[^>]*aria-hidden="true"}, board)
+    assert_includes board, %(<p class="empty">)
+    refute_includes html, %(class="sprig")
   end
 
   def test_escapes_names_titles_and_notes

@@ -9,6 +9,8 @@ module Trail
       *Skin::ALL.map(&:scripts)
     ].join("\n").freeze
     DECORATIONS = Skin::ALL.map(&:decoration_html).reject(&:empty?).join("\n").freeze
+    MASTHEAD_ART = Skin::ALL.map(&:masthead_html).join.freeze
+    EMPTY_ART = Skin::ALL.map(&:empty_html).join.freeze
 
     def call(board)
       <<~HTML
@@ -33,6 +35,7 @@ module Trail
               <h1>Trail</h1>
               <p class="signature" aria-hidden="true">·TRAIL·</p>
             </div>
+            #{MASTHEAD_ART}
         #{theme_toggle_html}
           </header>
         #{board_html(board.tracks)}
@@ -57,7 +60,7 @@ module Trail
     end
 
     def board_html(tracks)
-      return %(  <p class="empty">#{say(:empty)} Add one with <code>~/bin/trail track add</code>.</p>) if tracks.empty?
+      return empty_board_html if tracks.empty?
 
       by_status = tracks.group_by(&:status)
       [
@@ -65,6 +68,14 @@ module Trail
         group_html('parked', by_status['parked']),
         arrived_html(by_status['done'])
       ].compact.join("\n")
+    end
+
+    def empty_board_html
+      <<~HTML.chomp
+          <div class="empty-board">#{EMPTY_ART}
+            <p class="empty">#{say(:empty)} Add one with <code>~/bin/trail track add</code>.</p>
+          </div>
+      HTML
     end
 
     def on_the_trail_html(tracks)

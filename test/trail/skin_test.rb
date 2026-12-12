@@ -29,6 +29,13 @@ class TrailSkinTest < TrailTest
                  Trail::Phase::STATUSES.to_h { |status| [status, Trail::Skin::GUIDE.sprite_for(status)] }.compact)
   end
 
+  def test_guide_owns_the_masthead_facade_and_the_empty_board_sprig
+    assert_equal Trail::Facade::SVG, Trail::Skin::GUIDE.masthead_html
+    assert Trail::Skin::GUIDE.empty_html.start_with?(%(<svg class="sprig" data-skin="guide"))
+    assert_empty Trail::Skin::PIONEER.masthead_html
+    assert_empty Trail::Skin::PIONEER.empty_html
+  end
+
   def test_camp_sprites_are_the_waiting_wagon_and_the_unlit_lantern
     assert_equal [Trail::Sprites::WAITING, Trail::Sprites::LANTERN_UNLIT], Trail::Skin.camp_sprites
   end

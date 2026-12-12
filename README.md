@@ -1,8 +1,8 @@
 # trail
 
-A small CLI that records where your workstreams stand and renders them as a pixel-art frontier board.
+A small CLI that records where your workstreams stand and renders them as an HTML board you can view three ways.
 
-Each workstream is a **track**: a row of **phases** joined by a dirt trail, with a covered wagon on the phase in progress. Tracks can be active, parked ("camped") or done ("arrived"), and phases can carry GitHub PR links and a one-line note.
+Each workstream is a **track**: a row of **phases**, with the phase in progress lit up. Tracks can be active, parked or done, and phases can carry GitHub PR links and a one-line note.
 
 It's built to be driven by coding agents (Claude Code, opencode, …) as they plan and ship work, with a human glancing at the board. Plan documents stay the human-readable record; the board only tracks position.
 
@@ -40,6 +40,16 @@ Run `trail help` for every command.
 - Track statuses: `active`, `parked`, `done`. Routes: `main` (default) or `side`. Boards that still store the old `cutoff` route load as `side`.
 - Errors go to stderr as `trail: …` with exit status 1. Agents should report them rather than work around them.
 
+## Views
+
+The board has three views. Switch between them with the buttons in its header.
+
+- **Night** (the default): flat and dark. Phases are framed cards, and the phase in progress is lit by a pixel streetlight under a skyline of lit windows. Status words (NOW, BLOCKED, Done, Skipped) carry state, so nothing relies on colour alone.
+- **Paper**: the same layout in ink on paper.
+- **Pioneer**: a pixel-art frontier, where phases are landmarks on a dirt trail and a covered wagon marks the phase in progress. Its copy follows suit: active tracks are "on the trail", parked ones "camped" and done ones "arrived".
+
+The choice is saved in `localStorage` under `trail:theme`, falling back to `sessionStorage` where that's unavailable (e.g. Safari on `file://`), so the 30-second refresh keeps it. Add `?theme=night`, `?theme=paper` or `?theme=pioneer` to the URL to override it. Without JavaScript the board shows Night. Fonts load from Google Fonts and fall back to system fonts offline.
+
 ## Storage
 
 | Variable | Default | Purpose |
@@ -76,4 +86,4 @@ The tests use Minitest and run against a temporary `TRAIL_HOME`.
 
 ## Art
 
-All sprites are original pixel maps in `lib/trail/sprites.rb` and `lib/trail/scenery.rb`, rendered to inline SVG.
+All sprites are original pixel maps in `lib/trail/sprites.rb` and `lib/trail/scenery.rb`, rendered to inline SVG. The Night and Paper skyline is generated from `lib/trail/facade.rb`, and the empty-board sprig is drawn in `lib/trail/assets/sprig.svg`.
