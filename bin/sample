@@ -1,0 +1,54 @@
+#!/usr/bin/env ruby
+# Renders a fixture board covering every phase status, route and track status into tmp/sample/trail.html.
+# Never deploys, even when TRAIL_DEPLOY is set.
+
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+require "stringio"
+require "trail"
+
+PR = "https://github.com/acme/widgets/pull".freeze
+
+COMMANDS = [
+  %w[track add search-index --name Search\ index --repo widgets],
+  %w[phase add search-index 1 --title Schema --status done],
+  %w[phase add search-index 2 --title Backfill\ worker --status active],
+  %w[phase add search-index 3 --title Query\ API],
+  %w[phase add search-index 4 --title Cutover],
+  ["pr", "add", "search-index", "1", "#{PR}/101"],
+  ["pr", "add", "search-index", "2", "#{PR}/102"],
+  ["note", "search-index", "Backfill running in staging; cutover waits on the query API"],
+
+  %w[track add ledger-export --name Ledger\ export],
+  %w[phase add ledger-export 1 --title CSV\ format --status done],
+  %w[phase add ledger-export 2 --title Vendor\ sign-off --status blocked],
+  %w[phase add ledger-export 3 --title Scheduled\ runs],
+
+  %w[track add docs-refresh --name Docs\ refresh --route side],
+  %w[phase add docs-refresh 1 --title Audit --status done],
+  %w[phase add docs-refresh 2 --title Screenshots --status skipped],
+  %w[phase add docs-refresh 3 --title Rewrite\ the\ getting-started\ guide\ for\ new\ contributors --status active],
+
+  %w[track add theme-lab --name Theme\ lab --route side],
+
+  %w[track add cache-warmup --name Cache\ warmup],
+  %w[phase add cache-warmup 1 --title Measure --status done],
+  %w[phase add cache-warmup 2 --title Prewarm\ job],
+  ["note", "cache-warmup", "Parked until traffic numbers come back"],
+  %w[track set cache-warmup --status parked],
+
+  %w[track add audit-log --name Audit\ log],
+  %w[phase add audit-log 1 --title Events --status done],
+  %w[phase add audit-log 2 --title Retention --status done],
+  %w[track set audit-log --status done]
+].freeze
+
+home = File.expand_path("../tmp/sample", __dir__)
+FileUtils.rm_rf(home)
+FileUtils.mkdir_p(home)
+store = Trail::Store.new(home: home, deploy_path: nil)
+
+COMMANDS.each do |argv|
+  abort "bin/sample: trail #{argv.join(' ')} failed" unless Trail::CLI.new(argv, store: store, out: StringIO.new).run.zero?
+end
+
+puts store.html_path

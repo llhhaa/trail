@@ -125,6 +125,44 @@ class TrailRendererTest < TrailTest
     assert_includes html, 'prefers-reduced-motion: reduce'
   end
 
+  def test_night_is_the_default_view_without_js
+    assert_includes html, %(<html lang="en" data-theme="night" data-themes="pioneer night paper">)
+    assert_includes html, 'html:not([data-js]) .theme-toggle { display: none; }'
+  end
+
+  def test_theme_boot_script_runs_in_head_before_styles
+    head = html[%r{<head>.*?</head>}m]
+    boot = head.index('root.dataset.js')
+
+    assert boot, 'theme boot script should be in <head>'
+    assert_operator boot, :<, head.index('<style>')
+    assert_includes head, 'new URLSearchParams(location.search).get("theme")'
+    assert_includes head, '"trail:theme"'
+  end
+
+  def test_masthead_has_a_toggle_button_per_theme
+    masthead = html[%r{<header class="masthead">.*?</header>}m]
+    choices = masthead.scan(/data-theme-choice="(\w+)" aria-pressed="(\w+)">(\w+)</)
+
+    assert_includes masthead, '<h1>Trail</h1>'
+    assert_includes masthead, %(<div class="theme-toggle" role="group" aria-label="View">)
+    assert_equal [%w[pioneer false Pioneer], %w[night true Night], %w[paper false Paper]], choices
+  end
+
+  def test_toggle_saves_the_choice_and_announces_it
+    assert_includes html, 'localStorage'
+    assert_includes html, 'sessionStorage'
+    assert_includes html, 'new CustomEvent("trail:theme"'
+    assert_includes html, 'window.addEventListener("trail:theme", function placeOnFirstShow()'
+  end
+
+  def test_includes_guide_fonts_and_both_skins_styles
+    assert_includes html, 'family=Anton&family=IBM+Plex+Mono'
+    assert_includes html, '[data-theme="pioneer"] {'
+    assert_includes html, '[data-theme="night"] {'
+    assert_includes html, '[data-theme="paper"] {'
+  end
+
   def test_escapes_names_titles_and_notes
     track = Trail::Track.new(id: 'x', name: "<script>alert('x')</script>")
     track.add_phase(Trail::Phase.new(key: '<1>', title: '<b>bold</b> & co'))

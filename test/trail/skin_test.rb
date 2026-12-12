@@ -1,0 +1,51 @@
+require_relative 'trail_helper'
+
+class TrailSkinTest < TrailTest
+  def test_themes_are_pioneer_night_paper_with_night_as_default
+    assert_equal %w[pioneer night paper], Trail::Skin::THEMES
+    assert_includes Trail::Skin::THEMES, Trail::Skin::DEFAULT_THEME
+    assert_equal 'night', Trail::Skin::DEFAULT_THEME
+  end
+
+  def test_each_theme_belongs_to_one_skin
+    assert_equal Trail::Skin::THEMES.uniq, Trail::Skin::THEMES
+    assert_equal %w[pioneer], Trail::Skin::PIONEER.themes
+    assert_equal %w[night paper], Trail::Skin::GUIDE.themes
+  end
+
+  def test_pioneer_owns_the_frontier_and_its_scenery
+    assert_includes Trail::Skin::PIONEER.decoration_html, %(<div class="frontier" aria-hidden="true">)
+    assert_includes Trail::Skin::PIONEER.scripts, %(getElementById("frontier-props"))
+    assert_includes Trail::Skin::PIONEER.css, '--scenery-moon: url('
+    assert_empty Trail::Skin::GUIDE.decoration_html
+    refute_includes Trail::Skin::GUIDE.css, '--scenery-'
+  end
+
+  def test_pioneer_rules_are_scoped_to_the_pioneer_theme
+    css = Trail::Assets.read('pioneer.css')
+    top_level = css.lines.grep(/\A\S/).map(&:chomp) - ['}']
+
+    assert_equal ['[data-theme="pioneer"] {', '@keyframes bob {'], top_level
+  end
+
+  def test_guide_defines_night_and_paper_tokens_and_color_schemes
+    css = Trail::Assets.read('guide.css')
+    night = css[/^\[data-theme="night"\] \{.*?^\}/m]
+    paper = css[/^\[data-theme="paper"\] \{.*?^\}/m]
+
+    assert_includes night, '--ground: #0f1428;'
+    assert_includes night, 'color-scheme: dark;'
+    assert_includes paper, '--ground: #f1e9d6;'
+    assert_includes paper, 'color-scheme: light;'
+    tokens = ->(block) { block.scan(/--([\w-]+):/).flatten }
+    assert_equal tokens.(night), tokens.(paper)
+  end
+
+  def test_fonts_url_combines_every_skins_families_in_order
+    url = Trail::Skin.fonts_url
+
+    assert url.start_with?('https://fonts.googleapis.com/css2?family=Anton&')
+    assert_includes url, 'family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600'
+    assert_includes url, 'family=Press+Start+2P&family=VT323&display=swap'
+  end
+end

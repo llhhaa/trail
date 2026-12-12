@@ -2,38 +2,42 @@ module Trail
   class Renderer
     include Html
 
-    ASSETS = File.expand_path('assets', __dir__)
-    STYLES = File.read(File.join(ASSETS, 'trail.css')).freeze
-    SCRIPTS = %w[auto_refresh.js relative_time.js trail_rows.js frontier.js remembered_details.js toc.js].map do |name|
-      File.read(File.join(ASSETS, name))
-    end.join.freeze
-    FONTS = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap'.freeze
+    THEME_BOOT = Assets.read('theme_boot.js')
+    STYLES = [Assets.read('base.css'), *Skin::ALL.map(&:css)].join("\n").freeze
+    SCRIPTS = [
+      Assets.read(*%w[auto_refresh.js relative_time.js trail_rows.js remembered_details.js toc.js theme_toggle.js]),
+      *Skin::ALL.map(&:scripts)
+    ].join("\n").freeze
+    DECORATIONS = Skin::ALL.map(&:decoration_html).reject(&:empty?).join("\n").freeze
     GROUP_HEADINGS = { 'active' => 'On the trail', 'parked' => 'Camped', 'done' => 'Arrived' }.freeze
     ROUTE_HEADINGS = { 'main' => 'Main roads', 'side' => 'Passes & cutoffs' }.freeze
 
     def call(board)
       <<~HTML
         <!doctype html>
-        <html lang="en">
+        <html lang="en" data-theme="#{h(Skin::DEFAULT_THEME)}" data-themes="#{h(Skin::THEMES.join(' '))}">
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
+          <script>#{THEME_BOOT}</script>
           <noscript><meta http-equiv="refresh" content="30"></noscript>
           <title>Trail</title>
           <link rel="icon" type="image/svg+xml" href="#{Sprites::OX.to_data_uri}">
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link rel="stylesheet" href="#{FONTS}">
-          <style>#{Scenery::CSS}
-        #{STYLES}</style>
+          <link rel="stylesheet" href="#{Skin.fonts_url}">
+          <style>#{STYLES}</style>
         </head>
         <body>
           <main>
-          <h1>Trail</h1>
+          <header class="masthead">
+            <h1>Trail</h1>
+        #{theme_toggle_html}
+          </header>
         #{board_html(board.tracks)}
           </main>
         #{TocHtml.new(board.tracks)}
-        #{Scenery::FRONTIER_HTML}
+        #{DECORATIONS}
           <script>#{SCRIPTS}</script>
         </body>
         </html>
@@ -41,6 +45,15 @@ module Trail
     end
 
     private
+
+    def theme_toggle_html
+      buttons = Skin::THEMES.map do |theme|
+        pressed = theme == Skin::DEFAULT_THEME
+        %(      <button type="button" data-theme-choice="#{h(theme)}" aria-pressed="#{pressed}">#{h(theme.capitalize)}</button>)
+      end
+
+      [%(    <div class="theme-toggle" role="group" aria-label="View">), *buttons, '    </div>'].join("\n")
+    end
 
     def board_html(tracks)
       return %(  <p class="empty">No tracks yet. Add one with <code>~/bin/trail track add</code>.</p>) if tracks.empty?
