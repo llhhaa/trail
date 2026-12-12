@@ -9,8 +9,6 @@ module Trail
       *Skin::ALL.map(&:scripts)
     ].join("\n").freeze
     DECORATIONS = Skin::ALL.map(&:decoration_html).reject(&:empty?).join("\n").freeze
-    GROUP_HEADINGS = { 'active' => 'On the trail', 'parked' => 'Camped', 'done' => 'Arrived' }.freeze
-    ROUTE_HEADINGS = { 'main' => 'Main roads', 'side' => 'Passes & cutoffs' }.freeze
 
     def call(board)
       <<~HTML
@@ -56,7 +54,7 @@ module Trail
     end
 
     def board_html(tracks)
-      return %(  <p class="empty">No tracks yet. Add one with <code>~/bin/trail track add</code>.</p>) if tracks.empty?
+      return %(  <p class="empty">#{say(:empty)} Add one with <code>~/bin/trail track add</code>.</p>) if tracks.empty?
 
       by_status = tracks.group_by(&:status)
       [
@@ -72,7 +70,7 @@ module Trail
       by_route = tracks.group_by(&:route)
       <<~HTML.chomp
         <section class="group">
-          <h2>#{h(GROUP_HEADINGS.fetch('active'))}</h2>
+          <h2>#{say(:active)}</h2>
         #{Track::ROUTES.filter_map { |route| route_html(route, by_route[route]) }.join("\n")}
         </section>
       HTML
@@ -83,7 +81,7 @@ module Trail
 
       <<~HTML.chomp
         <section class="route route--#{h(route)}">
-          <h3>#{h(ROUTE_HEADINGS.fetch(route))}</h3>
+          <h3>#{say(route)}</h3>
         #{tracks.map { |track| TrackHtml.new(track, heading: 'h4') }.join("\n")}
         </section>
       HTML
@@ -94,7 +92,7 @@ module Trail
 
       <<~HTML.chomp
         <section class="group">
-          <h2>#{h(GROUP_HEADINGS.fetch(status))}</h2>
+          <h2>#{say(status)}</h2>
         #{tracks.map { |track| TrackHtml.new(track) }.join("\n")}
         </section>
       HTML
@@ -105,7 +103,7 @@ module Trail
 
       <<~HTML.chomp
         <details class="group group--arrived" id="arrived">
-          <summary>#{h(GROUP_HEADINGS.fetch('done'))} (#{tracks.size})</summary>
+          <summary>#{say(:done)} (#{tracks.size})</summary>
         #{tracks.map { |track| TrackHtml.new(track) }.join("\n")}
         </details>
       HTML

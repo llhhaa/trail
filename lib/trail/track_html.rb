@@ -55,22 +55,29 @@ module Trail
         <li class="camp">
           <div class="campsite">
             <div class="sprite-slot">#{Sprites::WAITING.to_svg}</div>
-            <p class="phase-key">Waiting</p>
+            <p class="phase-key">#{say(:camp)}</p>
           </div>
         </li>
       HTML
     end
 
     def phase_html(phase)
+      status = PhaseStatus.for(phase.status)
       <<~HTML.chomp
-        <li class="phase phase--#{h(phase.status)}" data-key="#{h(phase.key)}">
+        <li class="phase #{h(status.modifier)}" data-key="#{h(phase.key)}">
           <div class="landmark">
-            <div class="sprite-slot">#{Sprites.for(phase.status).to_svg}</div>
-            <p class="phase-key">Phase #{h(phase.key)}</p>
+            <div class="sprite-slot">#{status.sprite.to_svg}</div>
+            <p class="phase-key">Phase #{h(phase.key)}</p>#{status_word_html(status)}
             <p class="phase-title">#{breakable(phase.title)}</p>#{prs_html(phase.prs)}
           </div>
         </li>
       HTML
+    end
+
+    def status_word_html(status)
+      return '' unless status.word
+
+      %(\n    <p class="phase-status">#{h(status.word)}</p>)
     end
 
     def prs_html(prs)

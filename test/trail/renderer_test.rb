@@ -13,6 +13,10 @@ class TrailRendererTest < TrailTest
     @html ||= Trail::Renderer.new.call(board)
   end
 
+  def said(pioneer, guide)
+    %(<span class="say say--pioneer">#{pioneer}</span><span class="say say--guide">#{guide}</span>)
+  end
+
   def test_includes_track_name_and_auto_refresh
     assert_includes html, '<h4>Billing API</h4>'
     assert_includes html, %(<noscript><meta http-equiv="refresh" content="30"></noscript>)
@@ -163,6 +167,35 @@ class TrailRendererTest < TrailTest
     assert_includes html, '[data-theme="paper"] {'
   end
 
+  def test_phases_carry_a_status_word_except_todo
+    track = Trail::Track.new(id: 'x', name: 'X')
+    Trail::Phase::STATUSES.each_with_index do |status, i|
+      track.add_phase(Trail::Phase.new(key: i.to_s, title: status, status: status))
+    end
+    phases = Trail::Renderer.new.call(Trail::Board.new(tracks: [track])).scan(%r{<li class="phase[^>]*>.*?</li>}m)
+    words = phases.map { |phase| phase[%r{<p class="phase-key">[^<]*</p>\s*<p class="phase-status">([^<]+)</p>}, 1] }
+
+    assert_equal [nil, 'NOW', 'BLOCKED', 'Done', 'Skipped'], words
+  end
+
+  def test_camp_says_waiting_in_pioneer_and_resume_here_in_the_guide
+    track = Trail::Track.new(id: 'x', name: 'X', phases: [Trail::Phase.new(key: '1', title: 'One')])
+    camp = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))[%r{<li class="camp">.*?</li>}m]
+
+    assert_includes camp, %(<p class="phase-key">#{said('Waiting', 'RESUME HERE')}</p>)
+  end
+
+  def test_empty_board_says_it_in_each_skin
+    out = Trail::Renderer.new.call(Trail::Board.new)
+
+    assert_includes out, %(<p class="empty">#{said('No tracks yet.', 'No tracks')} Add one with <code>)
+  end
+
+  def test_css_shows_only_the_active_skins_copy_and_pioneer_hides_status_words
+    assert_includes html, %([data-theme="pioneer"] .say--guide,\n:is([data-theme="night"], [data-theme="paper"]) .say--pioneer { display: none; })
+    assert_includes Trail::Assets.read('pioneer.css'), '  .phase-status { display: none; }'
+  end
+
   def test_escapes_names_titles_and_notes
     track = Trail::Track.new(id: 'x', name: "<script>alert('x')</script>")
     track.add_phase(Trail::Phase.new(key: '<1>', title: '<b>bold</b> & co'))
@@ -192,9 +225,9 @@ class TrailRendererTest < TrailTest
 
     assert_equal %w[active-one parked-one done-one], out.scan(/id="track-([^"]+)"/).flatten
     assert_match(
-      %r{<details class="group group--arrived" id="arrived">\s*<summary>Arrived \(1\)</summary>\s*<section[^>]*id="track-done-one"}, out
+      %r{<details class="group group--arrived" id="arrived">\s*<summary>#{said('Arrived', 'Done')} \(1\)</summary>\s*<section[^>]*id="track-done-one"}, out
     )
-    assert_match(%r{<h2>Camped</h2>\s*<section class="track track--parked"}, out)
+    assert_match(%r{<h2>#{said('Camped', 'Parked')}</h2>\s*<section class="track track--parked"}, out)
   end
 
   def test_toc_links_active_and_parked_tracks_and_the_arrived_group
@@ -206,7 +239,7 @@ class TrailRendererTest < TrailTest
     toc = Trail::Renderer.new.call(Trail::Board.new(tracks: tracks))[%r{<nav class="toc".*?</nav>}m]
 
     assert_equal %w[#track-active-one #track-parked-one #arrived], toc.scan(/href="([^"]+)"/).flatten
-    assert_includes toc, 'Arrived (1)'
+    assert_includes toc, %(<a href="#arrived">#{said('Arrived', 'Done')} (1)</a>)
     assert_includes toc, '<ol class="toc-tracks toc-tracks--parked">'
   end
 
@@ -222,9 +255,9 @@ class TrailRendererTest < TrailTest
     out = Trail::Renderer.new.call(Trail::Board.new(tracks: route_tracks))
 
     assert_equal %w[main-one side-one parked-side], out.scan(/id="track-([^"]+)"/).flatten
-    assert_match(%r{<h2>On the trail</h2>\s*<section class="route route--main">\s*<h3>Main roads</h3>}, out)
-    assert_match(%r{<section class="route route--side">\s*<h3>Passes &amp; cutoffs</h3>\s*<section[^>]*id="track-side-one"}, out)
-    assert_match(%r{<h2>Camped</h2>\s*<section class="track track--parked" id="track-parked-side">\s*<header class="track-head">\s*<h3>}, out)
+    assert_match(%r{<h2>#{said('On the trail', 'Active')}</h2>\s*<section class="route route--main">\s*<h3>#{said('Main roads', 'Main')}</h3>}, out)
+    assert_match(%r{<section class="route route--side">\s*<h3>#{said('Passes &amp; cutoffs', 'Side')}</h3>\s*<section[^>]*id="track-side-one"}, out)
+    assert_match(%r{<h2>#{said('Camped', 'Parked')}</h2>\s*<section class="track track--parked" id="track-parked-side">\s*<header class="track-head">\s*<h3>}, out)
   end
 
   def test_omits_empty_route
@@ -234,7 +267,8 @@ class TrailRendererTest < TrailTest
   def test_toc_lists_active_tracks_under_their_routes
     toc = Trail::Renderer.new.call(Trail::Board.new(tracks: route_tracks))[%r{<nav class="toc".*?</nav>}m]
 
-    assert_equal ['Main roads', 'Passes &amp; cutoffs', 'Camped'], toc.scan(%r{<p class="toc-group">([^<]+)</p>}).flatten
+    assert_equal [said('Main roads', 'Main'), said('Passes &amp; cutoffs', 'Side'), said('Camped', 'Parked')],
+                 toc.scan(%r{<p class="toc-group">(.*?)</p>}).flatten
     assert_equal %w[#track-main-one #track-side-one #track-parked-side], toc.scan(/href="([^"]+)"/).flatten
   end
 

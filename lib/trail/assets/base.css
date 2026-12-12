@@ -2,6 +2,9 @@
 
 html { scroll-behavior: smooth; }
 
+[data-theme="pioneer"] .say--guide,
+:is([data-theme="night"], [data-theme="paper"]) .say--pioneer { display: none; }
+
 .masthead {
   display: flex;
   flex-wrap: wrap;

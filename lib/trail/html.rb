@@ -8,6 +8,10 @@ module Trail
       value.to_s.gsub(/[&<>"']/, ESCAPES)
     end
 
+    def say(key)
+      Labels.for(key).map { |skin, text| %(<span class="say say--#{h(skin)}">#{h(text)}</span>) }.join
+    end
+
     def breakable(value)
       h(value).gsub(%r{(?<=[a-z])(?=[A-Z])|(?<=\w)(?=[/.]\w)|(?<=_)(?=\w)}, "<wbr>")
     end

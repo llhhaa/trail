@@ -84,6 +84,13 @@
   .phases > li { width: 12rem; }
   .phase-key, .phase-title, .prs { margin: 0; }
 
+  .phase-status { margin: 0; font-weight: 600; font-size: 0.8125rem; letter-spacing: 0.08em; color: var(--muted); }
+  .phase--active .phase-status { color: var(--accent-text); }
+  .phase--blocked .phase-status { color: var(--signal); }
+  .camp .phase-key { color: var(--accent-text); font-weight: 600; letter-spacing: 0.08em; }
+
+  .empty .say--guide { display: block; font-weight: 600; }
+
   .toc { display: none; }
   .toc ol { margin: 0; padding: 0; list-style: none; }
 

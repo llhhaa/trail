@@ -23,19 +23,19 @@ module Trail
 
     def route_lists_html
       by_route = by_status.fetch('active', []).group_by(&:route)
-      Track::ROUTES.map { |route| list_html(Renderer::ROUTE_HEADINGS.fetch(route), route, by_route[route]) }
+      Track::ROUTES.map { |route| list_html(route, by_route[route]) }
     end
 
     def parked_html
-      list_html(Renderer::GROUP_HEADINGS.fetch('parked'), 'parked', by_status['parked'])
+      list_html('parked', by_status['parked'])
     end
 
-    def list_html(label, modifier, tracks)
+    def list_html(key, tracks)
       return unless tracks
 
       <<~HTML.chomp
-        <p class="toc-group">#{h(label)}</p>
-          <ol class="toc-tracks toc-tracks--#{h(modifier)}">
+        <p class="toc-group">#{say(key)}</p>
+          <ol class="toc-tracks toc-tracks--#{h(key)}">
         #{tracks.map { |track| link_html(track) }.join("\n")}
           </ol>
       HTML
@@ -55,7 +55,7 @@ module Trail
       tracks = by_status['done']
       return unless tracks
 
-      %(  <p class="toc-group"><a href="#arrived">#{h(Renderer::GROUP_HEADINGS.fetch('done'))} (#{tracks.size})</a></p>)
+      %(  <p class="toc-group"><a href="#arrived">#{say(:done)} (#{tracks.size})</a></p>)
     end
   end
 end
