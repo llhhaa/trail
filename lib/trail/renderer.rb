@@ -29,7 +29,10 @@ module Trail
         <body>
           <main>
           <header class="masthead">
-            <h1>Trail</h1>
+            <div class="masthead-title">
+              <h1>Trail</h1>
+              <p class="signature" aria-hidden="true">·TRAIL·</p>
+            </div>
         #{theme_toggle_html}
           </header>
         #{board_html(board.tracks)}

@@ -149,6 +149,8 @@ class TrailRendererTest < TrailTest
     choices = masthead.scan(/data-theme-choice="(\w+)" aria-pressed="(\w+)">(\w+)</)
 
     assert_includes masthead, '<h1>Trail</h1>'
+    assert_includes masthead, %(<p class="signature" aria-hidden="true">·TRAIL·</p>)
+    assert_includes Trail::Assets.read('pioneer.css'), '  .signature { display: none; }'
     assert_includes masthead, %(<div class="theme-toggle" role="group" aria-label="View">)
     assert_equal [%w[pioneer false Pioneer], %w[night true Night], %w[paper false Paper]], choices
   end

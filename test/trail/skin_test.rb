@@ -41,6 +41,21 @@ class TrailSkinTest < TrailTest
     assert_equal tokens.(night), tokens.(paper)
   end
 
+  def test_guide_has_square_corners_and_no_shadows_or_gradients
+    css = Trail::Assets.read('guide.css')
+
+    refute_includes css, 'box-shadow'
+    refute_includes css, 'gradient'
+    assert_equal ['0'], css.scan(/border-radius:\s*([^;]+);/).flatten.uniq
+  end
+
+  def test_guide_colours_routes_by_category
+    css = Trail::Assets.read('guide.css')
+
+    assert_includes css, '.route--main { --route: var(--sage); }'
+    assert_includes css, '.route--side { --route: var(--powder); }'
+  end
+
   def test_fonts_url_combines_every_skins_families_in_order
     url = Trail::Skin.fonts_url
 

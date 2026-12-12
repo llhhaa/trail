@@ -86,6 +86,7 @@
 
   h1 { font-size: 1.25rem; margin: 0; }
   .masthead { margin-bottom: 2.5rem; }
+  .signature { display: none; }
 
   .theme-toggle { gap: calc(2 * var(--pixel)); }
   .theme-toggle button {
