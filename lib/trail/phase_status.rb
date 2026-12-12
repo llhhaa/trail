@@ -1,5 +1,5 @@
 module Trail
-  # How a phase status presents: its CSS modifier, the guide's status word, and the pioneer sprite.
+  # How a phase status presents: its CSS modifier, the guide's status word, and each skin's sprite.
   class PhaseStatus
     WORDS = { 'todo' => nil, 'active' => 'NOW', 'blocked' => 'BLOCKED', 'done' => 'Done', 'skipped' => 'Skipped' }.freeze
 
@@ -23,8 +23,8 @@ module Trail
       WORDS.fetch(status)
     end
 
-    def sprite
-      Sprites.for(status)
+    def sprites
+      Skin.sprites_for(status)
     end
   end
 end

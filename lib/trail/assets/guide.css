@@ -9,6 +9,7 @@
   --on-lantern: #0f1428;
   --accent-text: #f0a848;
   --glow: #ffe2a8;
+  --lamp: #ffe2a8;
   --signal: #ff5a4a;
   --sage: #8fae7a;
   --salmon: #e8988a;
@@ -27,6 +28,7 @@
   --on-lantern: #1a1614;
   --accent-text: #8a5208;
   --glow: #8a5208;
+  --lamp: #f8f3e7;
   --signal: #9e1b32;
   --sage: #4d6a3c;
   --salmon: #9a4a3c;
@@ -64,7 +66,7 @@
   :is(.progress, time, .phase-key, .prs, .toc-progress) { font-family: var(--font-data); }
   :is(.progress, .updated, .note-at, .phase-key, .toc-progress) { color: var(--muted); }
 
-  .frontier, .sprite-slot { display: none; }
+  .frontier, .sprite-slot:not(:has([data-skin="guide"])) { display: none; }
 
   .masthead {
     justify-content: space-between;
@@ -163,10 +165,22 @@
     column-gap: var(--u);
     row-gap: var(--u);
   }
-  .phase-key { grid-area: key; white-space: nowrap; }
+  .landmark .phase-key { grid-area: key; white-space: nowrap; }
   .phase-status { grid-area: status; color: var(--muted); }
   .phase-title { grid-area: title; overflow-wrap: break-word; }
   .prs { grid-area: prs; }
+
+  .landmark:has([data-skin="guide"]) {
+    grid-template: "key lamp status" auto "title title title" 1fr "prs prs prs" auto / 1fr auto auto;
+  }
+  .landmark .sprite-slot { grid-area: lamp; align-self: center; }
+  .sprite[data-skin="guide"] { display: block; width: calc(2.5 * var(--u)); height: calc(3 * var(--u)); }
+  .sprite--lantern-lit {
+    .px-ink { fill: var(--on-lantern); }
+    .px-light { fill: var(--lamp); animation: lantern-flicker 2.4s steps(2, jump-none) infinite; }
+    .px-flame { fill: var(--lantern); }
+  }
+  .sprite--lantern-unlit .px-ink { fill: var(--glow); }
 
   .phase--active { --status: var(--lantern); }
   .phase--active .landmark { background: var(--lantern); }
@@ -183,6 +197,8 @@
     text-align: center;
   }
   .camp .phase-key { color: var(--glow); }
+  .campsite .sprite-slot { display: flex; justify-content: center; margin-bottom: var(--u); }
+  .campsite .sprite[data-skin="guide"] { width: calc(3.75 * var(--u)); height: calc(4.5 * var(--u)); }
 
   .group--arrived {
     padding: calc(2 * var(--u)) calc(3 * var(--u));
@@ -241,8 +257,17 @@
       row-gap: calc(var(--u) / 2);
       padding: var(--u);
     }
+    .landmark:has([data-skin="guide"]) {
+      grid-template: "key key" auto "lamp status" auto "title title" 1fr "prs prs" auto / auto minmax(0, 1fr);
+    }
     .prs a { display: inline-flex; align-items: center; min-height: 44px; }
     .group--arrived { padding: var(--u) calc(2 * var(--u)); }
     .group--arrived > summary { min-height: 44px; }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sprite--lantern-lit .px-light { animation: none; }
+  }
 }
+
+@keyframes lantern-flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }

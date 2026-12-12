@@ -29,13 +29,41 @@ module Trail
       "r" => "#9a6a48"
     }.freeze
 
-    class Sprite
-      attr_reader :name, :label, :rows
+    # How a skin paints pixel characters: pioneer uses fixed fills, the guide uses classes its CSS colours per theme.
+    class Palette
+      attr_reader :skin
 
-      def initialize(name:, label:, rows:)
+      def initialize(skin:, attribute:, paints:)
+        @skin = skin
+        @attribute = attribute
+        @paints = paints.freeze
+      end
+
+      def keys
+        paints.keys
+      end
+
+      def paint(char)
+        %(#{attribute}="#{paints.fetch(char)}")
+      end
+
+      private
+
+      attr_reader :attribute, :paints
+    end
+
+    PIONEER_PALETTE = Palette.new(skin: "pioneer", attribute: "fill", paints: PALETTE)
+    GUIDE_PALETTE = Palette.new(skin: "guide", attribute: "class",
+                                paints: { "k" => "px-ink", "l" => "px-light", "f" => "px-flame" })
+
+    class Sprite
+      attr_reader :name, :label, :rows, :palette
+
+      def initialize(name:, label:, rows:, palette: PIONEER_PALETTE)
         @name = name
         @label = label
         @rows = rows
+        @palette = palette
       end
 
       def width
@@ -48,7 +76,7 @@ module Trail
 
       def to_svg(scale: 4)
         <<~SVG.chomp
-          <svg class="sprite sprite--#{name}" viewBox="0 0 #{width} #{height}" width="#{width * scale}" height="#{height * scale}" shape-rendering="crispEdges" role="img" aria-label="#{label}">#{rects}</svg>
+          <svg class="sprite sprite--#{name}" data-skin="#{palette.skin}" viewBox="0 0 #{width} #{height}" width="#{width * scale}" height="#{height * scale}" shape-rendering="crispEdges" role="img" aria-label="#{label}">#{rects}</svg>
         SVG
       end
 
@@ -70,7 +98,7 @@ module Trail
           x += run.size
           next if run.first == "."
 
-          %(<rect x="#{start}" y="#{y}" width="#{run.size}" height="1" fill="#{PALETTE.fetch(run.first)}"/>)
+          %(<rect x="#{start}" y="#{y}" width="#{run.size}" height="1" #{palette.paint(run.first)}/>)
         end.join
       end
     end
@@ -200,6 +228,38 @@ module Trail
     }.freeze
 
     ALL = (BY_STATUS.values + [OX]).freeze
+
+    LANTERN_LIT = Sprite.new(name: "lantern-lit", label: "Lantern: in progress", palette: GUIDE_PALETTE, rows: %w[
+      ....kk....
+      ..kkkkkk..
+      kkkkkkkkkk
+      .kllllllk.
+      .kllllllk.
+      .kllffllk.
+      .kllffllk.
+      ..kllllk..
+      ...kkkk...
+      ....kk....
+      ...kkkk...
+      ....kk....
+    ])
+
+    LANTERN_UNLIT = Sprite.new(name: "lantern-unlit", label: "Lantern: resume here", palette: GUIDE_PALETTE, rows: %w[
+      ....kk....
+      ..kkkkkk..
+      kkkkkkkkkk
+      .k......k.
+      .k......k.
+      .k......k.
+      .k......k.
+      ..k....k..
+      ...kkkk...
+      ....kk....
+      ...kkkk...
+      ....kk....
+    ])
+
+    LANTERNS = [LANTERN_LIT, LANTERN_UNLIT].freeze
 
     def self.for(status)
       BY_STATUS.fetch(status)

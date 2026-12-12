@@ -198,6 +198,30 @@ class TrailRendererTest < TrailTest
     assert_includes Trail::Assets.read('pioneer.css'), '  .phase-status { display: none; }'
   end
 
+  def test_active_phase_carries_the_wagon_then_the_lit_lantern
+    track = Trail::Track.new(id: 'x', name: 'X')
+    Trail::Phase::STATUSES.each_with_index do |status, i|
+      track.add_phase(Trail::Phase.new(key: i.to_s, title: status, status: status))
+    end
+    phases = Trail::Renderer.new.call(Trail::Board.new(tracks: [track])).scan(%r{<li class="phase[^>]*>.*?</li>}m)
+    slots = phases.map { |phase| phase[%r{<div class="sprite-slot">(.*?)</div>}m, 1].scan(/sprite--([\w-]+)/).flatten }
+
+    assert_equal [%w[signpost], %w[wagon lantern-lit], %w[river], %w[flag], %w[tracks]], slots
+  end
+
+  def test_camp_carries_the_waiting_wagon_and_the_unlit_lantern
+    track = Trail::Track.new(id: 'x', name: 'X', phases: [Trail::Phase.new(key: '1', title: 'One')])
+    camp = Trail::Renderer.new.call(Trail::Board.new(tracks: [track]))[%r{<li class="camp">.*?</li>}m]
+
+    assert_equal %w[wagon-waiting lantern-unlit], camp.scan(/class="sprite sprite--([\w-]+)"/).flatten
+    assert_includes camp, %(aria-label="Lantern: resume here")
+  end
+
+  def test_css_shows_only_the_active_skins_sprites
+    assert_includes html,
+                    %([data-theme="pioneer"] .sprite[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
+  end
+
   def test_escapes_names_titles_and_notes
     track = Trail::Track.new(id: 'x', name: "<script>alert('x')</script>")
     track.add_phase(Trail::Phase.new(key: '<1>', title: '<b>bold</b> & co'))

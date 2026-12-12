@@ -54,7 +54,7 @@ module Trail
       <<~HTML.chomp
         <li class="camp">
           <div class="campsite">
-            <div class="sprite-slot">#{Sprites::WAITING.to_svg}</div>
+            <div class="sprite-slot">#{svgs(Skin.camp_sprites)}</div>
             <p class="phase-key">#{say(:camp)}</p>
           </div>
         </li>
@@ -66,12 +66,16 @@ module Trail
       <<~HTML.chomp
         <li class="phase #{h(status.modifier)}" data-key="#{h(phase.key)}">
           <div class="landmark">
-            <div class="sprite-slot">#{status.sprite.to_svg}</div>
+            <div class="sprite-slot">#{svgs(status.sprites)}</div>
             <p class="phase-key">Phase #{h(phase.key)}</p>#{status_word_html(status)}
             <p class="phase-title">#{breakable(phase.title)}</p>#{prs_html(phase.prs)}
           </div>
         </li>
       HTML
+    end
+
+    def svgs(sprites)
+      sprites.map(&:to_svg).join
     end
 
     def status_word_html(status)

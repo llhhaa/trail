@@ -1,15 +1,21 @@
 module Trail
-  # One look for the board. A skin owns the themes it serves, its fonts, CSS, decoration and scripts.
+  # One look for the board. A skin owns the themes it serves, its fonts, CSS, decoration, scripts and sprites.
   class Skin
-    attr_reader :name, :themes, :fonts, :css, :decoration_html, :scripts
+    attr_reader :name, :themes, :fonts, :css, :decoration_html, :scripts, :camp_sprite
 
-    def initialize(name:, themes:, fonts:, css:, decoration_html: '', scripts: '')
+    def initialize(name:, themes:, fonts:, css:, decoration_html: '', scripts: '', sprites: {}, camp_sprite: nil)
       @name = name
       @themes = themes.freeze
       @fonts = fonts.freeze
       @css = css
       @decoration_html = decoration_html
       @scripts = scripts
+      @sprites = sprites.freeze
+      @camp_sprite = camp_sprite
+    end
+
+    def sprite_for(status)
+      sprites[status]
     end
 
     PIONEER = new(
@@ -18,14 +24,18 @@ module Trail
       fonts: %w[Press+Start+2P VT323],
       css: "#{Scenery::CSS}\n#{Assets.read('pioneer.css')}".freeze,
       decoration_html: Scenery::FRONTIER_HTML,
-      scripts: Assets.read('frontier.js')
+      scripts: Assets.read('frontier.js'),
+      sprites: Sprites::BY_STATUS,
+      camp_sprite: Sprites::WAITING
     )
 
     GUIDE = new(
       name: 'guide',
       themes: %w[night paper],
       fonts: %w[Anton IBM+Plex+Mono:wght@400;600 IBM+Plex+Sans:wght@400;600],
-      css: Assets.read('guide.css')
+      css: Assets.read('guide.css'),
+      sprites: { 'active' => Sprites::LANTERN_LIT },
+      camp_sprite: Sprites::LANTERN_UNLIT
     )
 
     ALL = [PIONEER, GUIDE].freeze
@@ -36,5 +46,17 @@ module Trail
       families = ALL.flat_map(&:fonts).sort.map { |family| "family=#{family}" }
       "https://fonts.googleapis.com/css2?#{families.join('&')}&display=swap"
     end
+
+    def self.sprites_for(status)
+      ALL.filter_map { |skin| skin.sprite_for(status) }
+    end
+
+    def self.camp_sprites
+      ALL.filter_map(&:camp_sprite)
+    end
+
+    private
+
+    attr_reader :sprites
   end
 end

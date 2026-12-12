@@ -21,6 +21,27 @@ class TrailSkinTest < TrailTest
     refute_includes Trail::Skin::GUIDE.css, '--scenery-'
   end
 
+  def test_pioneer_draws_every_status_and_the_guide_lights_only_the_active_phase
+    Trail::Phase::STATUSES.each do |status|
+      assert_equal Trail::Sprites.for(status), Trail::Skin::PIONEER.sprite_for(status), status
+    end
+    assert_equal({ 'active' => Trail::Sprites::LANTERN_LIT },
+                 Trail::Phase::STATUSES.to_h { |status| [status, Trail::Skin::GUIDE.sprite_for(status)] }.compact)
+  end
+
+  def test_camp_sprites_are_the_waiting_wagon_and_the_unlit_lantern
+    assert_equal [Trail::Sprites::WAITING, Trail::Sprites::LANTERN_UNLIT], Trail::Skin.camp_sprites
+  end
+
+  def test_guide_lantern_flicker_stops_under_reduced_motion
+    css = Trail::Assets.read('guide.css')
+    reduced = css[/@media \(prefers-reduced-motion: reduce\) \{.*?\}\s*\}/m]
+
+    assert_includes css, 'animation: lantern-flicker'
+    assert_match(/^@keyframes lantern-flicker /, css)
+    assert_includes reduced, '.sprite--lantern-lit .px-light { animation: none; }'
+  end
+
   def test_pioneer_rules_are_scoped_to_the_pioneer_theme
     css = Trail::Assets.read('pioneer.css')
     top_level = css.lines.grep(/\A\S/).map(&:chomp) - ['}']
