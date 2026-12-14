@@ -46,7 +46,7 @@ The board has three views. Switch between them with the buttons in its header.
 
 - **Night** (the default): flat and dark. Phases are framed cards joined by a cobblestone path that wraps from row to row, and the phase in progress is lit by a pixel streetlight under a skyline of lit windows. When nothing is in progress, an unlit lantern on the path marks where to resume. Status words (NOW, BLOCKED, Done, Skipped) carry state, so nothing relies on colour alone.
 - **Paper**: the same layout in ink on paper.
-- **Pioneer**: a pixel-art frontier, where phases are landmarks on a dirt trail and a covered wagon marks the phase in progress. Its copy follows suit: parked tracks are "camped" and done ones "arrived".
+- **Pioneer**: a pixel-art frontier, where phases are landmarks on a dirt trail that wraps from row to row, and a covered wagon marks the phase in progress or waits on the trail where work resumes. Its copy follows suit: parked tracks are "camped" and done ones "arrived".
 
 The choice is saved in `localStorage` under `trail:theme`, falling back to `sessionStorage` where that's unavailable (e.g. Safari on `file://`), so the 30-second refresh keeps it. Add `?theme=night`, `?theme=paper` or `?theme=pioneer` to the URL to override it. Without JavaScript the board shows Night. Fonts load from Google Fonts and fall back to system fonts offline.
 

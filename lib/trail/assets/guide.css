@@ -119,7 +119,6 @@
   }
 
   .track {
-    position: relative;
     margin-bottom: calc(5 * var(--u));
     padding: calc(4 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
     border: var(--frame);
@@ -153,7 +152,7 @@
   }
 
   .phases {
-    position: relative;
+    --trail-course: 6;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(calc(20 * var(--u)), 1fr));
     gap: calc(6 * var(--u)) calc(4 * var(--u));
@@ -213,9 +212,8 @@
   .campsite .sprite-slot { display: flex; justify-content: center; margin-bottom: var(--u); }
   .campsite .sprite[data-skin="guide"] { width: calc(3.75 * var(--u)); height: calc(4.5 * var(--u)); }
 
-  .trail-path { position: absolute; overflow: visible; pointer-events: none; }
-  .trail-path path { fill: none; stroke: url(#cobbles); }
-  .cobble { fill: var(--cobble); }
+  .trail-path path { stroke: url(#paving-guide); stroke-width: 12px; }
+  .pave-cobble { fill: var(--cobble); }
 
   &[data-js] .camp {
     position: absolute;

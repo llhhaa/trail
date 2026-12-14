@@ -5,12 +5,13 @@ module Trail
     THEME_BOOT = Assets.read('theme_boot.js')
     STYLES = [Assets.read('base.css'), *Skin::ALL.map(&:css)].join("\n").freeze
     SCRIPTS = [
-      Assets.read(*%w[auto_refresh.js relative_time.js trail_rows.js remembered_details.js toc.js theme_toggle.js]),
+      Assets.read(*%w[auto_refresh.js relative_time.js trail_path.js remembered_details.js toc.js theme_toggle.js]),
       *Skin::ALL.map(&:scripts)
     ].join("\n").freeze
     DECORATIONS = Skin::ALL.map(&:decoration_html).reject(&:empty?).join("\n").freeze
     MASTHEAD_ART = Skin::ALL.map(&:masthead_html).join.freeze
     EMPTY_ART = Skin::ALL.map(&:empty_html).join.freeze
+    PAVINGS = %(<svg class="pavings" aria-hidden="true" width="0" height="0"><defs>#{Skin::ALL.map { |skin| skin.paving.to_pattern }.join}</defs></svg>).freeze
 
     def call(board)
       <<~HTML
@@ -41,6 +42,7 @@ module Trail
         #{board_html(board.tracks)}
           </main>
         #{DECORATIONS}
+        #{PAVINGS}
           <script>#{SCRIPTS}</script>
         </body>
         </html>

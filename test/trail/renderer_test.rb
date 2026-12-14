@@ -107,9 +107,12 @@ class TrailRendererTest < TrailTest
                     'Integration<wbr>Connections<wbr>Query GET /billing<wbr>/ai<wbr>/x connected_<wbr>apps v1<wbr>.2 &lt;A&amp;B&gt;'
   end
 
-  def test_includes_row_end_script
-    assert_includes html, 'row-end'
+  def test_draws_the_trail_with_every_skins_paving_once
+    assert_includes html, 'trail.classList.add("trail-path")'
     assert_includes html, 'ResizeObserver'
+    refute_includes html, 'row-end'
+    assert_equal 1, html.scan('<svg class="pavings"').size
+    assert_equal %w[paving-pioneer paving-guide], html.scan(/<pattern id="(paving-[\w-]+)"/).flatten
   end
 
   def test_keeps_arrived_and_frontier_steady_across_auto_refresh
@@ -249,7 +252,7 @@ class TrailRendererTest < TrailTest
 
   def test_css_shows_only_the_active_skins_art
     assert_includes html,
-                    %([data-theme="pioneer"] :is(.sprite, .facade, .sprig, .trail-path)[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
+                    %([data-theme="pioneer"] :is(.sprite, .facade, .sprig)[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
   end
 
   def test_masthead_carries_the_facade_once_after_the_title

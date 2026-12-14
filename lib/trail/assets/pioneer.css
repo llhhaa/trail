@@ -19,7 +19,7 @@
     --dirt: #9a7448;
     --dirt-dark: #5b4630;
     --pixel: 4px;
-    --trail-dash: repeating-linear-gradient(90deg, var(--dirt) 0 8px, transparent 8px 12px);
+    --trail-width: var(--pixel);
     --card-width: 12rem;
     --sprite-height: 64px;
     --moon-right: 12rem;
@@ -155,6 +155,8 @@
     flex-wrap: wrap;
     align-items: flex-start;
     row-gap: 1.75rem;
+    --trail-course: 4;
+    --trail-anchor: ground;
     margin: 1.5rem 0 0;
     padding: 0;
     list-style: none;
@@ -165,12 +167,14 @@
   .phases > li:not(:last-child)::after {
     content: "";
     flex: 0 0 2.5rem;
-    height: var(--pixel);
+    height: var(--trail-width);
     margin-top: calc(0.75rem + var(--sprite-height));
-    background: var(--trail-dash);
+    background: var(--paving) left top / auto var(--trail-width) repeat-x;
   }
 
-  .phases > li.row-end::after { visibility: hidden; }
+  &[data-js] .phases > li::after { background: none; }
+
+  .trail-path path { stroke: url(#paving-pioneer); stroke-width: var(--trail-width); }
 
   .landmark {
     width: var(--card-width);
@@ -188,19 +192,16 @@
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    height: calc(var(--sprite-height) + var(--pixel));
+    height: calc(var(--sprite-height) + var(--trail-width));
     margin: 0 -0.75rem;
-    border-bottom: var(--pixel) solid var(--dirt-dark);
+    border-bottom: var(--trail-width) solid transparent;
+    background: var(--paving) left bottom / auto var(--trail-width) repeat-x border-box;
   }
 
   .sprite { display: block; }
 
   .campsite { padding-top: 0.75rem; text-align: center; }
-  .campsite .sprite-slot {
-    margin: 0;
-    border-bottom: 0;
-    background: var(--trail-dash) left bottom / 100% var(--pixel) no-repeat;
-  }
+  .campsite .sprite-slot { margin: 0; }
   .campsite .phase-key { color: var(--lantern); }
   .sprite--wagon-waiting { opacity: 0.75; }
 
@@ -212,7 +213,7 @@
   .phase--active { --status: var(--lantern); }
   .phase--done { --status: var(--sage); }
   .phase--blocked { --status: var(--river); }
-  .phase--skipped .landmark { opacity: 0.5; }
+  .phase--skipped .landmark > * { opacity: 0.5; }
   .phase--skipped .phase-title { text-decoration: line-through; }
 
   .sprite--wagon { animation: bob 1.2s steps(1, end) infinite; }

@@ -5,7 +5,7 @@ html { scroll-behavior: smooth; }
 [data-theme="pioneer"] .say--guide,
 :is([data-theme="night"], [data-theme="paper"]) .say--pioneer { display: none; }
 
-[data-theme="pioneer"] :is(.sprite, .facade, .sprig, .trail-path)[data-skin="guide"],
+[data-theme="pioneer"] :is(.sprite, .facade, .sprig)[data-skin="guide"],
 :is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; }
 
 .masthead {
@@ -16,6 +16,11 @@ html { scroll-behavior: smooth; }
 }
 
 body { margin: 0; padding: 2.5rem 2rem; }
+
+.track, .phases { position: relative; }
+.trail-path { position: absolute; overflow: visible; pointer-events: none; }
+.trail-path path { fill: none; }
+.pavings { position: absolute; }
 
 .sidebar { display: flex; flex-direction: column; gap: 1rem; }
 

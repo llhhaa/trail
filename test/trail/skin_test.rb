@@ -37,11 +37,25 @@ class TrailSkinTest < TrailTest
     assert_empty Trail::Skin::PIONEER.empty_html
   end
 
-  def test_guide_alone_draws_the_cobbled_trail
-    assert_includes Trail::Skin::GUIDE.scripts, %(class: "trail-path", "data-skin": "guide")
-    assert_includes Trail::Skin::GUIDE.scripts, %(id: "cobbles")
-    refute_includes Trail::Skin::PIONEER.scripts, 'trail-path'
-    assert_includes Trail::Assets.read('guide.css'), '.cobble { fill: var(--cobble); }'
+  def test_each_skin_paves_and_anchors_its_trail
+    guide = Trail::Assets.read('guide.css')
+    pioneer = Trail::Assets.read('pioneer.css')
+
+    assert_equal Trail::Paving::COBBLES, Trail::Skin::GUIDE.paving
+    assert_equal Trail::Paving::DIRT, Trail::Skin::PIONEER.paving
+    assert_includes guide, '.trail-path path { stroke: url(#paving-guide); stroke-width: 12px; }'
+    assert_includes guide, '.pave-cobble { fill: var(--cobble); }'
+    assert_includes pioneer, '.trail-path path { stroke: url(#paving-pioneer); stroke-width: var(--trail-width); }'
+    assert_includes pioneer, "--trail-course: 4;\n    --trail-anchor: ground;"
+    assert_includes Trail::Skin::PIONEER.css, %(--paving: url("#{Trail::Paving::DIRT.to_data_uri}"))
+    assert_includes pioneer, "border-bottom: var(--trail-width) solid transparent;"
+  end
+
+  def test_pioneer_drops_its_dashed_connectors_only_with_js
+    pioneer = Trail::Assets.read('pioneer.css')
+
+    assert_includes pioneer, '  .phases > li:not(:last-child)::after {'
+    assert_includes pioneer, '  &[data-js] .phases > li::after { background: none; }'
   end
 
   def test_guide_folds_the_camp_onto_the_trail_only_with_js

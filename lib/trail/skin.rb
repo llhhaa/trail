@@ -1,10 +1,10 @@
 module Trail
   # One look for the board. A skin owns the themes it serves, its fonts, CSS, scripts, sprites and decorations.
   class Skin
-    attr_reader :name, :themes, :fonts, :css, :decoration_html, :masthead_html, :empty_html, :scripts, :camp_sprite
+    attr_reader :name, :themes, :fonts, :css, :decoration_html, :masthead_html, :empty_html, :scripts, :camp_sprite, :paving
 
     def initialize(name:, themes:, fonts:, css:, decoration_html: '', masthead_html: '', empty_html: '',
-                   scripts: '', sprites: {}, camp_sprite: nil)
+                   scripts: '', sprites: {}, camp_sprite: nil, paving: nil)
       @name = name
       @themes = themes.freeze
       @fonts = fonts.freeze
@@ -15,6 +15,7 @@ module Trail
       @scripts = scripts
       @sprites = sprites.freeze
       @camp_sprite = camp_sprite
+      @paving = paving
     end
 
     def sprite_for(status)
@@ -25,11 +26,12 @@ module Trail
       name: 'pioneer',
       themes: %w[pioneer],
       fonts: %w[Press+Start+2P VT323],
-      css: "#{Scenery::CSS}\n#{Assets.read('pioneer.css')}".freeze,
+      css: "#{Scenery::CSS}\n:root { --paving: url(\"#{Paving::DIRT.to_data_uri}\"); }\n#{Assets.read('pioneer.css')}".freeze,
       decoration_html: Scenery::FRONTIER_HTML,
       scripts: Assets.read('frontier.js'),
       sprites: Sprites::BY_STATUS,
-      camp_sprite: Sprites::WAITING
+      camp_sprite: Sprites::WAITING,
+      paving: Paving::DIRT
     )
 
     GUIDE = new(
@@ -39,9 +41,9 @@ module Trail
       css: Assets.read('guide.css'),
       masthead_html: Facade::SVG,
       empty_html: Assets.read('sprig.svg'),
-      scripts: Assets.read('guide_path.js'),
       sprites: { 'active' => Sprites::LANTERN_LIT },
-      camp_sprite: Sprites::LANTERN_UNLIT
+      camp_sprite: Sprites::LANTERN_UNLIT,
+      paving: Paving::COBBLES
     )
 
     ALL = [PIONEER, GUIDE].freeze
