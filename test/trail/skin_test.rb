@@ -111,6 +111,14 @@ class TrailSkinTest < TrailTest
     assert_equal ['0'], css.scan(/border-radius:\s*([^;]+);/).flatten.uniq
   end
 
+  def test_guide_frames_done_phases_in_sage_like_pioneer
+    guide = Trail::Assets.read('guide.css')
+
+    assert_includes guide, '.phase--done { --status: var(--sage); }'
+    assert_includes guide, '.phase--done .phase-status { color: var(--sage); }'
+    assert_includes Trail::Assets.read('pioneer.css'), '.phase--done { --status: var(--sage); }'
+  end
+
   def test_guide_colours_routes_by_category
     css = Trail::Assets.read('guide.css')
 

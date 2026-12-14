@@ -199,6 +199,8 @@
   .phase--active :is(.landmark, .phase-key, .phase-status, a) { color: var(--on-lantern); }
   .phase--blocked { --status: var(--signal); }
   .phase--blocked .phase-status { color: var(--signal); }
+  .phase--done { --status: var(--sage); }
+  .phase--done .phase-status { color: var(--sage); }
   .phase:is(.phase--done, .phase--skipped) .phase-title { color: var(--muted); }
   .phase--skipped .phase-title { text-decoration: line-through; }
 
