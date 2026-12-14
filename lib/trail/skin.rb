@@ -39,6 +39,7 @@ module Trail
       css: Assets.read('guide.css'),
       masthead_html: Facade::SVG,
       empty_html: Assets.read('sprig.svg'),
+      scripts: Assets.read('guide_path.js'),
       sprites: { 'active' => Sprites::LANTERN_LIT },
       camp_sprite: Sprites::LANTERN_UNLIT
     )

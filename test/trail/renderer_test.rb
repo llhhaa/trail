@@ -249,7 +249,7 @@ class TrailRendererTest < TrailTest
 
   def test_css_shows_only_the_active_skins_art
     assert_includes html,
-                    %([data-theme="pioneer"] :is(.sprite, .facade, .sprig)[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
+                    %([data-theme="pioneer"] :is(.sprite, .facade, .sprig, .trail-path)[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
   end
 
   def test_masthead_carries_the_facade_once_after_the_title

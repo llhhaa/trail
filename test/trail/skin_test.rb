@@ -37,6 +37,23 @@ class TrailSkinTest < TrailTest
     assert_empty Trail::Skin::PIONEER.empty_html
   end
 
+  def test_guide_alone_draws_the_cobbled_trail
+    assert_includes Trail::Skin::GUIDE.scripts, %(class: "trail-path", "data-skin": "guide")
+    assert_includes Trail::Skin::GUIDE.scripts, %(id: "cobbles")
+    refute_includes Trail::Skin::PIONEER.scripts, 'trail-path'
+    assert_includes Trail::Assets.read('guide.css'), '.cobble { fill: var(--cobble); }'
+  end
+
+  def test_guide_folds_the_camp_onto_the_trail_only_with_js
+    css = Trail::Assets.read('guide.css')
+    camp = css[/^  &\[data-js\] \.camp \{.*?\}/m]
+
+    assert_includes camp, 'position: absolute;'
+    assert_includes camp, 'left: var(--camp-x, 0);'
+    assert_includes css, "  &[data-js] .camp .phase-key {\n    position: absolute;"
+    assert_includes css, "  .campsite {\n    --status: var(--lantern);"
+  end
+
   def test_camp_sprites_are_the_waiting_wagon_and_the_unlit_lantern
     assert_equal [Trail::Sprites::WAITING, Trail::Sprites::LANTERN_UNLIT], Trail::Skin.camp_sprites
   end

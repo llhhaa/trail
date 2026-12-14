@@ -10,6 +10,7 @@
   --accent-text: #f0a848;
   --glow: #ffe2a8;
   --pane: #0f1428;
+  --cobble: #3a4570;
   --lamp: #ffe2a8;
   --signal: #ff5a4a;
   --sage: #8fae7a;
@@ -30,6 +31,7 @@
   --accent-text: #8a5208;
   --glow: #8a5208;
   --pane: #5c5048;
+  --cobble: #cbbb96;
   --lamp: #f8f3e7;
   --signal: #9e1b32;
   --sage: #4d6a3c;
@@ -151,9 +153,10 @@
   }
 
   .phases {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(calc(20 * var(--u)), 1fr));
-    gap: calc(2 * var(--u));
+    gap: calc(6 * var(--u)) calc(4 * var(--u));
     margin: calc(3 * var(--u)) 0 0;
     padding: 0;
     list-style: none;
@@ -170,6 +173,7 @@
   }
   .landmark {
     display: grid;
+    background: var(--panel);
     grid-template: "key status" auto "title title" 1fr "prs prs" auto / 1fr auto;
     column-gap: var(--u);
     row-gap: var(--u);
@@ -208,6 +212,29 @@
   .camp .phase-key { color: var(--glow); }
   .campsite .sprite-slot { display: flex; justify-content: center; margin-bottom: var(--u); }
   .campsite .sprite[data-skin="guide"] { width: calc(3.75 * var(--u)); height: calc(4.5 * var(--u)); }
+
+  .trail-path { position: absolute; overflow: visible; pointer-events: none; }
+  .trail-path path { fill: none; stroke: url(#cobbles); }
+  .cobble { fill: var(--cobble); }
+
+  &[data-js] .camp {
+    position: absolute;
+    top: var(--camp-y, 0);
+    left: var(--camp-x, 0);
+    translate: -50% -50%;
+  }
+  &[data-js] .campsite { min-height: 0; padding: calc(var(--u) / 4); border: 0; background: var(--panel); }
+  &[data-js] .campsite .sprite-slot { margin: 0; }
+  &[data-js] .campsite .sprite[data-skin="guide"] { width: calc(1.875 * var(--u)); height: calc(2.25 * var(--u)); }
+  &[data-js] .campsite .sprite--lantern-unlit .px-ink { fill: var(--lantern); }
+  &[data-js] .camp .phase-key {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
 
   .group--arrived {
     padding: calc(2 * var(--u)) calc(3 * var(--u));
@@ -255,7 +282,7 @@
   @media (max-width: 40rem) {
     .masthead { grid-template: "title" auto "facade" auto / minmax(0, 1fr); }
     .track { padding: calc(4 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)); }
-    .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(3 * var(--u)); }
     .landmark {
       grid-template: "key" auto "status" auto "title" 1fr "prs" auto / minmax(0, 1fr);
       row-gap: calc(var(--u) / 2);
