@@ -9,6 +9,7 @@
   --on-lantern: #0f1428;
   --accent-text: #f0a848;
   --glow: #ffe2a8;
+  --pane: #0f1428;
   --lamp: #ffe2a8;
   --signal: #ff5a4a;
   --sage: #8fae7a;
@@ -28,6 +29,7 @@
   --on-lantern: #1a1614;
   --accent-text: #8a5208;
   --glow: #8a5208;
+  --pane: #5c5048;
   --lamp: #f8f3e7;
   --signal: #9e1b32;
   --sage: #4d6a3c;
@@ -45,8 +47,7 @@
   --frame: var(--rule-w) solid var(--rule);
 
   body {
-    margin: 0;
-    padding: calc(5 * var(--u)) calc(2 * var(--u)) calc(8 * var(--u));
+    padding-bottom: calc(8 * var(--u));
     background: var(--ground);
     color: var(--text);
     font: 400 1rem/1.5 var(--font-quiet);
@@ -57,7 +58,7 @@
   a { color: var(--accent-text); text-underline-offset: 3px; }
   :is(a, summary, button):focus-visible { outline: var(--rule-w) solid var(--lantern); outline-offset: 2px; }
 
-  :is(.group > h2, .route > h3, .group--arrived > summary, .toc h2, .toc-group, .phase-status, .camp .phase-key, .theme-toggle button, .signature) {
+  :is(.group > h2, .route > h3, .group--arrived > summary, .toc h2, .toc-group, .phase-status, .camp .phase-key) {
     font: 600 0.8125rem/1.5 var(--font-quiet);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -70,32 +71,29 @@
 
   .masthead {
     display: grid;
-    grid-template: "title facade toggle" auto / auto minmax(0, 1fr) auto;
+    grid-template: "title facade" auto / auto minmax(0, 1fr);
     align-items: end;
     column-gap: calc(3 * var(--u));
     margin-bottom: calc(5 * var(--u));
     border-bottom: var(--frame);
   }
-  .masthead-title { grid-area: title; }
-  .masthead > :is(.masthead-title, .theme-toggle) { margin-bottom: calc(2 * var(--u)); }
 
   .facade { grid-area: facade; display: block; width: 100%; height: calc(8 * var(--u)); }
   .facade-wall { fill: var(--unlit); }
   :is(.facade-roof, .facade-chimney, .facade-cornice) { fill: var(--rule); }
   &[data-theme="paper"] .facade-roof { fill: url(#facade-hatch); stroke: var(--rule); stroke-width: 1; }
   .facade-hatch { fill: var(--rule); }
-  .facade-window { fill: var(--ground); }
+  .facade-window { fill: var(--pane); }
   .facade-window--lit { fill: var(--lantern); }
   .masthead h1 {
+    grid-area: title;
+    margin-bottom: calc(2 * var(--u));
     font: 400 clamp(2.5rem, 8vw, 4.5rem)/0.95 var(--font-loud);
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }
-  .signature { margin-top: var(--u); color: var(--muted); }
 
-  .theme-toggle { grid-area: toggle; gap: var(--u); }
   .theme-toggle button {
-    padding: 0 calc(2 * var(--u));
     border: var(--frame);
     border-radius: 0;
     background: var(--panel);
@@ -246,19 +244,8 @@
   .toc-progress { white-space: nowrap; }
 
   @media (min-width: 64rem) {
-    body {
-      display: grid;
-      grid-template-columns: minmax(0, 80rem) 14rem;
-      column-gap: calc(5 * var(--u));
-      align-items: start;
-    }
-
     .toc {
       display: block;
-      position: sticky;
-      top: calc(5 * var(--u));
-      max-height: calc(100vh - 10 * var(--u));
-      overflow-y: auto;
       padding: calc(2 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
       border: var(--frame);
       background: var(--panel);
@@ -266,7 +253,7 @@
   }
 
   @media (max-width: 40rem) {
-    .masthead { grid-template: "title" auto "toggle" auto "facade" auto / minmax(0, 1fr); }
+    .masthead { grid-template: "title" auto "facade" auto / minmax(0, 1fr); }
     .track { padding: calc(4 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)); }
     .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .landmark {

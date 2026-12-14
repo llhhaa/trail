@@ -59,6 +59,18 @@ class TrailSpritesTest < TrailTest
     end
   end
 
+  def test_every_theme_has_a_current_color_icon_without_a_skin
+    assert_equal Trail::Skin::THEMES.sort, Trail::Sprites::THEME_ICONS.keys.sort
+    Trail::Sprites::THEME_ICONS.each do |theme, icon|
+      svg = icon.to_svg
+
+      assert_equal [10], icon.rows.map(&:length).uniq, theme
+      assert_equal 10, icon.height, theme
+      assert_includes svg, %(fill="currentColor"), theme
+      refute_includes svg, 'data-skin', theme
+    end
+  end
+
   def test_lit_lantern_has_glass_and_a_flame_and_unlit_lantern_is_line_art
     assert_equal %w[f k l], Trail::Sprites::LANTERN_LIT.rows.join.delete(".").chars.uniq.sort
     assert_equal %w[k], Trail::Sprites::LANTERN_UNLIT.rows.join.delete(".").chars.uniq

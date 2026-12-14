@@ -29,18 +29,17 @@ module Trail
           <style>#{STYLES}</style>
         </head>
         <body>
+          <aside class="sidebar">
+        #{theme_toggle_html}
+        #{TocHtml.new(board.tracks)}
+          </aside>
           <main>
           <header class="masthead">
-            <div class="masthead-title">
-              <h1>Trail</h1>
-              <p class="signature" aria-hidden="true">·TRAIL·</p>
-            </div>
+            <h1>Trail</h1>
             #{MASTHEAD_ART}
-        #{theme_toggle_html}
           </header>
         #{board_html(board.tracks)}
           </main>
-        #{TocHtml.new(board.tracks)}
         #{DECORATIONS}
           <script>#{SCRIPTS}</script>
         </body>
@@ -53,7 +52,8 @@ module Trail
     def theme_toggle_html
       buttons = Skin::THEMES.map do |theme|
         pressed = theme == Skin::DEFAULT_THEME
-        %(      <button type="button" data-theme-choice="#{h(theme)}" aria-pressed="#{pressed}">#{h(theme.capitalize)}</button>)
+        %(      <button type="button" data-theme-choice="#{h(theme)}" aria-pressed="#{pressed}" title="#{h(theme.capitalize)}">) +
+          %(#{Sprites::THEME_ICONS.fetch(theme).to_svg(scale: 2)}</button>)
       end
 
       [%(    <div class="theme-toggle" role="group" aria-label="View">), *buttons, '    </div>'].join("\n")
@@ -83,7 +83,7 @@ module Trail
 
       by_route = tracks.group_by(&:route)
       <<~HTML.chomp
-        <section class="group">
+        <section class="group group--active">
           <h2>#{say(:active)}</h2>
         #{Track::ROUTES.filter_map { |route| route_html(route, by_route[route]) }.join("\n")}
         </section>
@@ -105,7 +105,7 @@ module Trail
       return unless tracks
 
       <<~HTML.chomp
-        <section class="group">
+        <section class="group group--#{h(status)}">
           <h2>#{say(status)}</h2>
         #{tracks.map { |track| TrackHtml.new(track) }.join("\n")}
         </section>

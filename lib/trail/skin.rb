@@ -44,7 +44,7 @@ module Trail
     )
 
     ALL = [PIONEER, GUIDE].freeze
-    THEMES = ALL.flat_map(&:themes).freeze
+    THEMES = (GUIDE.themes + PIONEER.themes).freeze
     DEFAULT_THEME = 'night'.freeze
 
     def self.fonts_url

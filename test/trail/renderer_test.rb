@@ -130,7 +130,7 @@ class TrailRendererTest < TrailTest
   end
 
   def test_night_is_the_default_view_without_js
-    assert_includes html, %(<html lang="en" data-theme="night" data-themes="pioneer night paper">)
+    assert_includes html, %(<html lang="en" data-theme="night" data-themes="night paper pioneer">)
     assert_includes html, 'html:not([data-js]) .theme-toggle { display: none; }'
   end
 
@@ -144,15 +144,45 @@ class TrailRendererTest < TrailTest
     assert_includes head, '"trail:theme"'
   end
 
-  def test_masthead_has_a_toggle_button_per_theme
+  def test_masthead_has_only_the_title_and_skin_art
     masthead = html[%r{<header class="masthead">.*?</header>}m]
-    choices = masthead.scan(/data-theme-choice="(\w+)" aria-pressed="(\w+)">(\w+)</)
 
-    assert_includes masthead, '<h1>Trail</h1>'
-    assert_includes masthead, %(<p class="signature" aria-hidden="true">·TRAIL·</p>)
-    assert_includes Trail::Assets.read('pioneer.css'), '  .signature { display: none; }'
-    assert_includes masthead, %(<div class="theme-toggle" role="group" aria-label="View">)
-    assert_equal [%w[pioneer false Pioneer], %w[night true Night], %w[paper false Paper]], choices
+    assert_match(%r{\A<header class="masthead">\s*<h1>Trail</h1>\s*<svg class="facade"}, masthead)
+    refute_includes masthead, 'theme-toggle'
+    refute_includes html, 'signature'
+  end
+
+  def test_pioneer_hides_the_active_heading_from_sight_but_not_from_screen_readers
+    out = Trail::Renderer.new.call(Trail::Board.new(tracks: [Trail::Track.new(id: 'a', name: 'A'),
+                                                             Trail::Track.new(id: 'p', name: 'P', status: 'parked')]))
+    pioneer = Trail::Assets.read('pioneer.css')
+
+    assert_includes out, %(<section class="group group--active">\n  <h2>#{said('On the trail', 'Active')}</h2>)
+    assert_includes out, %(<section class="group group--parked">\n  <h2>#{said('Camped', 'Parked')}</h2>)
+    assert_match(/\.group--active > h2 \{[^}]*clip-path: inset\(50%\);/, pioneer)
+    refute_match(/\.group--active > h2 \{[^}]*display: none/, pioneer)
+  end
+
+  def test_sidebar_holds_an_icon_button_per_theme_above_the_toc
+    sidebar = html[%r{<aside class="sidebar">.*?</aside>}m]
+    choices = sidebar.scan(/data-theme-choice="(\w+)" aria-pressed="(\w+)" title="(\w+)"><svg class="sprite sprite--icon-(\w+)"/)
+
+    assert html.index('<aside class="sidebar">') < html.index('<main>')
+    assert_match(%r{<div class="theme-toggle" role="group" aria-label="View">.*</div>\s*<nav class="toc"}m, sidebar)
+    assert_equal [%w[night true Night night], %w[paper false Paper paper], %w[pioneer false Pioneer pioneer]], choices
+    assert_includes sidebar, %(role="img" aria-label="Night")
+  end
+
+  def test_base_css_alone_places_the_sidebar_and_sizes_the_toggle
+    base = Trail::Assets.read('base.css')
+
+    assert_includes base, '.sidebar { grid-area: 1 / 2; position: sticky; top: 2.5rem;'
+    assert_includes base, "  width: 44px;\n  height: 44px;\n"
+    [Trail::Assets.read('pioneer.css'), Trail::Assets.read('guide.css')].each do |css|
+      refute_match(/grid-template-columns: minmax\(0, 80rem\)|position: sticky/, css)
+      refute_match(/body \{[^}]*\bpadding:/, css)
+      refute_match(/\.theme-toggle( button)? \{[^}]*\b(width|height|padding|gap|font):/, css)
+    end
   end
 
   def test_toggle_saves_the_choice_and_announces_it
@@ -222,11 +252,11 @@ class TrailRendererTest < TrailTest
                     %([data-theme="pioneer"] :is(.sprite, .facade, .sprig)[data-skin="guide"],\n:is([data-theme="night"], [data-theme="paper"]) .sprite[data-skin="pioneer"] { display: none; })
   end
 
-  def test_masthead_carries_the_facade_once_between_title_and_toggle
+  def test_masthead_carries_the_facade_once_after_the_title
     masthead = html[%r{<header class="masthead">.*?</header>}m]
 
     assert_equal 1, html.scan(%(<svg class="facade")).size
-    assert_match(%r{</div>\s*<svg class="facade" data-skin="guide".*</svg>\s*<div class="theme-toggle"}m, masthead)
+    assert_match(%r{</h1>\s*<svg class="facade" data-skin="guide".*</svg>\s*</header>}m, masthead)
   end
 
   def test_empty_board_shows_the_guide_sprig_beside_its_line

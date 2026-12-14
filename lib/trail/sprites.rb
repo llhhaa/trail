@@ -29,11 +29,11 @@ module Trail
       "r" => "#9a6a48"
     }.freeze
 
-    # How a skin paints pixel characters: pioneer uses fixed fills, the guide uses classes its CSS colours per theme.
+    # How pixel characters are painted: pioneer uses fixed fills, the guide classes its CSS colours, icons currentColor.
     class Palette
       attr_reader :skin
 
-      def initialize(skin:, attribute:, paints:)
+      def initialize(attribute:, paints:, skin: nil)
         @skin = skin
         @attribute = attribute
         @paints = paints.freeze
@@ -55,6 +55,7 @@ module Trail
     PIONEER_PALETTE = Palette.new(skin: "pioneer", attribute: "fill", paints: PALETTE)
     GUIDE_PALETTE = Palette.new(skin: "guide", attribute: "class",
                                 paints: { "k" => "px-ink", "l" => "px-light", "f" => "px-flame" })
+    ICON_PALETTE = Palette.new(attribute: "fill", paints: { "k" => "currentColor" })
 
     class Sprite
       attr_reader :name, :label, :rows, :palette
@@ -76,7 +77,7 @@ module Trail
 
       def to_svg(scale: 4)
         <<~SVG.chomp
-          <svg class="sprite sprite--#{name}" data-skin="#{palette.skin}" viewBox="0 0 #{width} #{height}" width="#{width * scale}" height="#{height * scale}" shape-rendering="crispEdges" role="img" aria-label="#{label}">#{rects}</svg>
+          <svg class="sprite sprite--#{name}"#{skin_attribute} viewBox="0 0 #{width} #{height}" width="#{width * scale}" height="#{height * scale}" shape-rendering="crispEdges" role="img" aria-label="#{label}">#{rects}</svg>
         SVG
       end
 
@@ -86,6 +87,10 @@ module Trail
       end
 
       private
+
+      def skin_attribute
+        palette.skin ? %( data-skin="#{palette.skin}") : ""
+      end
 
       def rects
         rows.each_with_index.map { |row, y| row_rects(row, y) }.join
@@ -259,7 +264,46 @@ module Trail
       ....kk....
     ])
 
-    LANTERNS = [LANTERN_LIT, LANTERN_UNLIT].freeze
+LANTERNS = [LANTERN_LIT, LANTERN_UNLIT].freeze
+
+THEME_ICONS = {
+  "pioneer" => Sprite.new(name: "icon-pioneer", label: "Pioneer", palette: ICON_PALETTE, rows: %w[
+    ..........
+    ..kkkkkk..
+    .k..kk..k.
+    .k..kk..k.
+    .k..kk..k.
+    kkkkkkkkkk
+    kkkkkkkkkk
+    .kk....kk.
+    .kk....kk.
+    ..........
+  ]),
+  "night" => Sprite.new(name: "icon-night", label: "Night", palette: ICON_PALETTE, rows: %w[
+    ....kkk...
+    ..kkkk....
+    .kkkk.....
+    .kkk......
+    .kkk......
+    .kkk......
+    .kkk......
+    .kkkk.....
+    ..kkkk....
+    ....kkk...
+  ]),
+  "paper" => Sprite.new(name: "icon-paper", label: "Paper", palette: ICON_PALETTE, rows: %w[
+    ....kk....
+    .k..kk..k.
+    ..k....k..
+    ...kkkk...
+    kk.kkkk.kk
+    kk.kkkk.kk
+    ...kkkk...
+    ..k....k..
+    .k..kk..k.
+    ....kk....
+  ])
+}.freeze
 
     def self.for(status)
       BY_STATUS.fetch(status)

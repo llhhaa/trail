@@ -1,8 +1,9 @@
 require_relative 'trail_helper'
 
 class TrailSkinTest < TrailTest
-  def test_themes_are_pioneer_night_paper_with_night_as_default
-    assert_equal %w[pioneer night paper], Trail::Skin::THEMES
+  def test_themes_are_night_paper_pioneer_with_night_as_default
+    assert_equal %w[night paper pioneer], Trail::Skin::THEMES
+    assert_equal Trail::Skin::ALL.flat_map(&:themes).sort, Trail::Skin::THEMES.sort
     assert_includes Trail::Skin::THEMES, Trail::Skin::DEFAULT_THEME
     assert_equal 'night', Trail::Skin::DEFAULT_THEME
   end
@@ -65,6 +66,8 @@ class TrailSkinTest < TrailTest
     assert_includes night, 'color-scheme: dark;'
     assert_includes paper, '--ground: #f1e9d6;'
     assert_includes paper, 'color-scheme: light;'
+    assert_includes paper, '--pane: #5c5048;'
+    assert_includes css, '.facade-window { fill: var(--pane); }'
     tokens = ->(block) { block.scan(/--([\w-]+):/).flatten }
     assert_equal tokens.(night), tokens.(paper)
   end
